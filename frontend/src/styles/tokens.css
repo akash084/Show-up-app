@@ -1,0 +1,105 @@
+/* Show Up design tokens: Ember palette, light + dark.
+   Raw values live on :root / [data-theme]; the @theme block below maps them to
+   Tailwind utilities (bg-paper, bg-surface, text-ink, border-rule, ...). */
+
+:root,
+[data-theme="light"] {
+  --bg: #FAF5EE;
+  --surface: #FFFFFF;
+  --ink: #231A14;
+  --ink-2: #6B5C4F;
+  --rule: #EBE1D4;
+  --line: #968674;
+  --accent: #C2410C;
+  --on-accent: #FFFFFF;
+  --accent-soft: #FCE6D8;
+  --accent-ink: #9A3412;
+  --success: #3F7A3A;
+  --success-soft: #E6F0DF;
+  --success-ink: #2F5E2B;
+  --showup: #8A6410;
+  --showup-soft: #F6ECCB;
+  --showup-ink: #6E500C;
+  --shadow: 0 1px 2px rgba(35, 26, 20, .05), 0 8px 24px -16px rgba(35, 26, 20, .22);
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --bg: #16120F;
+  --surface: #201A16;
+  --ink: #F4ECE2;
+  --ink-2: #B3A89B;
+  --rule: #33291F;
+  --line: #7A6F63;
+  --accent: #FF8F5E;
+  --on-accent: #16120F;
+  --accent-soft: #3A2418;
+  --accent-ink: #FFB08A;
+  --success: #93C98D;
+  --success-soft: #212E20;
+  --success-ink: #B2DDAC;
+  --showup: #E6BC68;
+  --showup-soft: #352B15;
+  --showup-ink: #EFCB87;
+  --shadow: 0 1px 0 rgba(0, 0, 0, .3), 0 10px 28px -16px rgba(0, 0, 0, .7);
+  color-scheme: dark;
+}
+
+:root {
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-card: 18px;
+  --radius-pill: 999px;
+
+  --dur-press: 120ms;
+  --dur-fade: 200ms;
+  --dur-check: 240ms;
+  --dur-pulse: 280ms;
+  --dur-mode: 360ms;
+  --dur-progress: 380ms;
+  --dur-celebrate: 1200ms;
+  --ease-out: cubic-bezier(.2, .8, .2, 1);
+  --ease-in-out: cubic-bezier(.65, 0, .35, 1);
+  --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0ms !important;
+    transition-duration: 0ms !important;
+  }
+}
+
+/* `inline` makes utilities reference the live CSS variables, so they follow the theme. */
+@theme inline static {
+  --color-paper: var(--bg);
+  --color-surface: var(--surface);
+  --color-card: var(--surface);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-rule: var(--rule);
+  --color-line: var(--line);
+
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-ink: var(--accent-ink);
+
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-success-ink: var(--success-ink);
+  --color-showup: var(--showup);
+  --color-showup-soft: var(--showup-soft);
+  --color-showup-ink: var(--showup-ink);
+
+  /* Not in the reference; kept for destructive actions. */
+  --color-danger-500: #ef4444;
+  --color-danger-600: #dc2626;
+
+  --font-sans: 'Atkinson Hyperlegible', system-ui, sans-serif;
+  --font-display: 'Fraunces', Georgia, serif;
+}
+
+@theme static {
+  --shadow-card: var(--shadow);
+}

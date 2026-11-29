@@ -1,0 +1,55 @@
+import ThemeSwitch from '../ui/ThemeSwitch.jsx'
+
+const icons = {
+  Today: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M8.5 12.3l2.4 2.4 4.6-4.9" />
+    </>
+  ),
+  Week: <path d="M5 20V12M10 20V6M15 20v-9M20 20V9" />,
+  Habits: <path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" />,
+}
+
+const defaultLinks = [{ label: 'Today', active: true }, { label: 'Week' }, { label: 'Habits' }]
+
+/** Left sidebar (flex column): wordmark, nav, then the appearance switch and footnote pinned to the bottom.
+ *  Below ~840px the parent's flex-wrap drops it above the main area. */
+const Sidebar = ({ links = defaultLinks, theme, onThemeChange }) => (
+  <aside className="flex flex-auto flex-col gap-8 border-r border-rule bg-surface px-5 py-7 min-[840px]:flex-none min-[840px]:basis-[264px]">
+    <a
+      href="#"
+      className="inline-flex min-h-11 items-center self-start rounded-lg px-2 font-display text-2xl font-semibold tracking-[-0.01em] text-ink no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+    >
+      Show <span className="mark">Up</span>
+    </a>
+
+    <nav aria-label="Main" className="flex flex-col gap-1">
+      {links.map(({ label, active }) => (
+        <button
+          key={label}
+          type="button"
+          aria-current={active ? 'page' : undefined}
+          className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl px-3.5 text-[15px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-surface ${
+            active ? 'bg-accent-soft text-accent-ink' : 'text-ink-2 hover:bg-rule hover:text-ink'
+          }`}
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            {icons[label]}
+          </svg>
+          {label}
+        </button>
+      ))}
+    </nav>
+
+    <div className="mt-auto flex flex-col gap-3">
+      <span className="px-2 text-xs font-bold uppercase tracking-[0.1em] text-ink-2">Appearance</span>
+      <ThemeSwitch value={theme} onChange={onThemeChange} />
+      <p className="border-t border-rule px-2 pt-2 text-xs leading-[17px] text-ink-2">
+        Saved in this browser only. No account.
+      </p>
+    </div>
+  </aside>
+)
+
+export default Sidebar

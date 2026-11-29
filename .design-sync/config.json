@@ -1,0 +1,24 @@
+{
+  "projectId": "9037499b-e6bd-4a26-b3db-1dfc30adf9bf",
+  "shape": "package",
+  "pkg": "frontend",
+  "globalName": "ShowUpUI",
+  "buildCmd": "npm --prefix frontend run build:lib",
+  "srcDir": "frontend/src",
+  "cssEntry": "dist/style.css",
+  "componentSrcMap": {
+    "Button": "src/components/ui/Button.jsx",
+    "TextInput": "src/components/ui/TextInput.jsx",
+    "HabitItem": "src/components/habits/HabitItem.jsx",
+    "HabitList": "src/components/habits/HabitList.jsx",
+    "Home": "src/components/home.jsx"
+  },
+  "dtsPropsFor": {
+    "Button": "variant?: 'primary' | 'danger'; size?: 'md' | 'sm'; className?: string; disabled?: boolean; onClick?: () => void; children?: React.ReactNode",
+    "TextInput": "value?: string; placeholder?: string; disabled?: boolean; className?: string; onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void; onKeyDown?: (e: React.KeyboardEvent<HTMLInputElement>) => void",
+    "HabitItem": "name: string; onDelete?: () => void",
+    "HabitList": "habits: { id: string; name: string }[]; onDelete?: (id: string) => void",
+    "Home": ""
+  },
+  "readmeHeader": ".design-sync/conventions.md"
+}

@@ -1,13 +1,8 @@
 import "./index.css"
-import "./components/home"
-import Home from "./components/home.jsx"
+import { Home } from "./components"
 
 function App() {
-  return (
-
-    <Home/>
-  )
-  
+  return <Home />
 }
 
 export default App

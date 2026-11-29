@@ -1,1 +1,22 @@
 @import "tailwindcss";
+@import "./styles/tokens.css";
+
+/* Page background and text colour from the reference. */
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background-color: var(--bg);
+  color: var(--ink);
+  transition: background-color 300ms var(--ease-in-out), color 300ms var(--ease-in-out);
+}
+
+/* Highlighter stroke behind key words (e.g. the "Up" in the logo). */
+.mark {
+  background: linear-gradient(
+    transparent 62%,
+    var(--accent-soft) 62%,
+    var(--accent-soft) 92%,
+    transparent 92%
+  );
+  padding: 0 2px;
+}
