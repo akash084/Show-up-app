@@ -26,8 +26,7 @@ const ProgressSummary = ({ done, total }) => {
         {Array.from({ length: total }, (_, i) => (
           <span key={i} className="h-2 flex-1 overflow-hidden rounded bg-rule">
             <span
-              className="block h-full origin-left rounded bg-success transition-transform duration-[380ms] ease-[cubic-bezier(.34,1.56,.64,1)]"
-              style={{ transform: `scaleX(${i < done ? 1 : 0})` }}
+              className={`block h-full origin-left rounded bg-success ${i < done ? 'scale-x-100' : 'scale-x-0'} transition-transform duration-[380ms] ease-[cubic-bezier(.34,1.56,.64,1)]`}
             />
           </span>
         ))}

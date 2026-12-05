@@ -1,17 +1,76 @@
 @import "tailwindcss";
 @import "./styles/tokens.css";
 
-/* Page background and text colour from the reference. */
-body {
-  margin: 0;
-  font-family: var(--font-sans);
-  background-color: var(--bg);
-  color: var(--ink);
-  transition: background-color 300ms var(--ease-in-out), color 300ms var(--ease-in-out);
+/* Dialog animations, used as animate-drawer-in / animate-add-in / animate-scrim-in. */
+@theme {
+  --animate-drawer-in: drawer-in 240ms var(--ease-out);
+  --animate-add-in: add-in 240ms var(--ease-out);
+  --animate-scrim-in: scrim-in 200ms var(--ease-out);
+
+  @keyframes drawer-in {
+    from { opacity: 0; transform: translateX(24px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes add-in {
+    from { opacity: 0; transform: translateY(12px) scale(.985); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes scrim-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  /* Check-off pulse (Today cards, Week cells). */
+  --animate-pulse-once: pulse-once 280ms var(--ease-out);
+  @keyframes pulse-once {
+    0% { transform: scale(1); }
+    40% { transform: scale(1.02); }
+    100% { transform: scale(1); }
+  }
+
+  /* A new note arrives: fade + rise 6px (DESIGN.md 6). */
+  --animate-note-in: note-in 220ms var(--ease-out);
+  @keyframes note-in {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  /* Page fade-in after the loading screen. */
+  --animate-page-in: scrim-in 300ms var(--ease-out);
+
+  /* Loading screen, version A "Sunrise" (DESIGN.md section 13).
+     Horizon 0-320ms, sun 200-800ms, tick 820-1140ms, wordmark 1050-1350ms, then an idle breath. */
+  --animate-splash-horizon: splash-horizon 320ms var(--ease-out) both;
+  --animate-splash-rise: splash-rise 600ms cubic-bezier(.34, 1.3, .64, 1) 200ms both;
+  --animate-splash-tick: splash-tick 320ms var(--ease-in-out) 820ms forwards;
+  --animate-splash-word: splash-word 300ms var(--ease-out) 1050ms both;
+  --animate-splash-breath: splash-breath 2400ms ease-in-out 1500ms infinite;
+  --animate-splash-fade: scrim-in 200ms linear both;
+  @keyframes splash-horizon { from { stroke-dashoffset: 44; } to { stroke-dashoffset: 0; } }
+  @keyframes splash-rise { from { transform: translateY(24px); } to { transform: translateY(0); } }
+  @keyframes splash-tick { to { stroke-dashoffset: 0; } }
+  @keyframes splash-word { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  @keyframes splash-breath { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.035); } }
 }
 
-/* Highlighter stroke behind key words (e.g. the "Up" in the logo). */
-.mark {
+/* `rail:` styles apply when the sidebar is collapsed (data-rail="true"), only on desktop widths.
+   Below 840px the sidebar is a top bar and ignores the collapsed state. */
+@custom-variant rail {
+  @media (width >= 840px) {
+    &:where([data-rail="true"], [data-rail="true"] *) {
+      @slot;
+    }
+  }
+}
+
+@layer base {
+  body {
+    @apply m-0 bg-paper font-sans text-ink transition-colors duration-300 ease-in-out;
+  }
+}
+
+/* Highlighter stroke behind key words: <span className="highlight">. */
+@utility highlight {
   background: linear-gradient(
     transparent 62%,
     var(--accent-soft) 62%,
@@ -19,21 +78,4 @@ body {
     transparent 92%
   );
   padding: 0 2px;
-}
-
-/* Edit drawer: slide in from the right (240ms); scrim fades (200ms). Opacity only for reduced motion. */
-dialog.drawer[open] { animation: drawer-in 240ms var(--ease-out); }
-dialog.drawer[open]::backdrop { animation: scrim-in 200ms var(--ease-out); }
-@keyframes drawer-in { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
-@keyframes scrim-in { from { opacity: 0; } to { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) {
-  dialog.drawer[open] { animation-name: scrim-in; }
-}
-
-/* Add habit dialog: fade + rise 240ms; opacity only for reduced motion. */
-dialog.add-dialog[open] { animation: add-in 240ms var(--ease-out); }
-dialog.add-dialog[open]::backdrop { animation: scrim-in 200ms var(--ease-out); }
-@keyframes add-in { from { opacity: 0; transform: translateY(12px) scale(.985); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) {
-  dialog.add-dialog[open] { animation-name: scrim-in; }
 }

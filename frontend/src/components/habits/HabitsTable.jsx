@@ -1,8 +1,11 @@
 import ModeBadge from '../ui/ModeBadge.jsx'
 
-// Shared grid so header and rows line up. Below ~860px the table scrolls sideways (narrow layout is not designed yet).
+// Shared grid so header and rows line up. Density follows the table's own width (container query at 1000px),
+// so collapsing the sidebar switches it to the comfortable layout. Below ~700px it scrolls sideways.
 const grid =
-  'grid min-w-[860px] grid-cols-[minmax(190px,2fr)_repeat(3,minmax(96px,1fr))_136px_104px_100px] items-center gap-x-4 pl-6 pr-3'
+  'grid min-w-[700px] grid-cols-[minmax(128px,1.6fr)_repeat(3,minmax(0,1fr))_108px_76px_88px] items-center gap-x-3 pl-4 pr-2 @min-[1000px]:grid-cols-[minmax(200px,2fr)_repeat(3,minmax(0,1fr))_150px_124px_104px] @min-[1000px]:gap-x-5 @min-[1000px]:pl-7 @min-[1000px]:pr-4'
+
+const cell = 'text-sm leading-[18px] @min-[1000px]:text-base @min-[1000px]:leading-[22px]'
 
 const iconBtn =
   'inline-grid size-11 cursor-pointer place-items-center rounded-xl text-ink-2 transition hover:bg-rule active:scale-[0.94] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-surface'
@@ -15,15 +18,30 @@ const Svg = ({ size = 18, strokeWidth = 2, children }) => (
 
 const columns = ['Habit', 'Standard', 'Challenge', 'Show Up Mode', 'Level now', 'Streak']
 
-const streakUnit = (n) => (n === 1 ? 'day' : n === 0 ? 'new start' : 'days')
+/** Streak unit: short ("new") in the compact layout, full ("new start") in the comfortable one. */
+const StreakUnit = ({ n }) =>
+  n === 0 ? (
+    <>
+      <span className="@min-[1000px]:hidden">new</span>
+      <span className="hidden @min-[1000px]:inline">new start</span>
+    </>
+  ) : n === 1 ? (
+    'day'
+  ) : (
+    'days'
+  )
 
 /** div-grid table (role=table) of habits. Each habit: { id, name, cat, std, ch, su, level, streak, paused }. */
 const HabitsTable = ({ habits, onEdit, onTogglePause }) => (
-  <div className="overflow-x-auto rounded-[18px] border border-rule bg-surface shadow-card">
+  <div className="@container overflow-x-auto rounded-[18px] border border-rule bg-surface shadow-card">
     <div role="table" aria-label="Your habits">
-      <div role="row" className={`${grid} min-h-12 border-b border-rule`}>
+      <div role="row" className={`${grid} min-h-11 border-b border-rule @min-[1000px]:min-h-[52px]`}>
         {columns.map((c) => (
-          <span key={c} role="columnheader" className="text-xs font-bold uppercase tracking-[0.1em] text-ink-2">
+          <span
+            key={c}
+            role="columnheader"
+            className="text-[11px] font-bold uppercase tracking-[0.08em] text-ink-2 @min-[1000px]:text-xs @min-[1000px]:tracking-[0.1em]"
+          >
             {c}
           </span>
         ))}
@@ -38,27 +56,33 @@ const HabitsTable = ({ habits, onEdit, onTogglePause }) => (
           <div
             key={h.id}
             role="row"
-            className={`${grid} min-h-[84px] border-b border-rule transition last:border-b-0 hover:bg-paper ${h.paused ? 'opacity-[.62]' : ''}`}
+            className={`${grid} min-h-[68px] border-b border-rule transition last:border-b-0 hover:bg-paper @min-[1000px]:min-h-[92px] ${h.paused ? 'opacity-[.62]' : ''}`}
           >
             <span role="cell" className="flex flex-col gap-0.5 py-3">
-              <span className="text-lg font-bold leading-6">{h.name}</span>
-              <span className="text-xs font-bold tracking-[0.04em] text-ink-2">{h.cat}</span>
+              <span className="text-base font-bold leading-5 @min-[1000px]:text-[19px] @min-[1000px]:leading-[26px]">{h.name}</span>
+              <span className="text-[11px] font-bold tracking-[0.04em] text-ink-2 @min-[1000px]:text-xs">{h.cat}</span>
             </span>
-            <span role="cell" className={`text-[15px] leading-5 ${lvl('standard')}`}>{h.std}</span>
-            <span role="cell" className={`text-[15px] leading-5 ${lvl('challenge')}`}>{h.ch}</span>
-            <span role="cell" className={`text-[15px] leading-5 ${lvl('showup')}`}>
+            <span role="cell" className={`${cell} ${lvl('standard')}`}>{h.std}</span>
+            <span role="cell" className={`${cell} ${lvl('challenge')}`}>{h.ch}</span>
+            <span role="cell" className={`${cell} ${lvl('showup')}`}>
               {h.su}
-              <span className="block text-xs font-normal text-ink-2">about 2 min</span>
+              <span className="hidden text-xs font-normal text-ink-2 @min-[1000px]:block">about 2 min</span>
             </span>
             <span role="cell">
-              <ModeBadge mode={h.level} paused={h.paused} />
+              <ModeBadge
+                mode={h.level}
+                paused={h.paused}
+                className="gap-[5px] text-[11px] @min-[1000px]:gap-1.5 @min-[1000px]:text-[13px]"
+              />
             </span>
             <span role="cell" className="flex items-center gap-1.5 text-[13px] leading-[18px]">
               <Svg size={14}>
                 <path d="M12 3c.8 3.4 5 5.4 5 10.2A5 5 0 0 1 7 13.4c0-2.4 1.4-3.9 2.4-4.9.3 1.5 1 2.4 1.9 2.9.4-3-.4-5.6.7-8.4z" />
               </Svg>
-              <span className="font-display text-lg font-semibold">{h.streak}</span>
-              <span className="text-ink-2">{streakUnit(h.streak)}</span>
+              <span className="font-display text-base font-semibold @min-[1000px]:text-[22px]">{h.streak}</span>
+              <span className="text-ink-2">
+                <StreakUnit n={h.streak} />
+              </span>
             </span>
             <span role="cell" className="flex justify-end">
               <button type="button" className={iconBtn} aria-label={`Edit ${h.name}`} onClick={() => onEdit(h.id)}>

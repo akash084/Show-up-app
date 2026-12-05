@@ -72,7 +72,7 @@ const EditHabitDrawer = ({ habit, onSave, onDelete, onClose }) => {
       aria-labelledby="edit-habit-title"
       onClose={onClose}
       onClick={(e) => e.target === ref.current && onClose()}
-      className="drawer m-0 ml-auto h-dvh max-h-none w-[420px] max-w-full overflow-y-auto border-l border-rule bg-surface p-0 text-ink backdrop:bg-black/30"
+      className="m-0 ml-auto h-dvh max-h-none w-[420px] max-w-full overflow-y-auto border-l border-rule bg-surface p-0 text-ink backdrop:bg-black/30 open:animate-drawer-in backdrop:animate-scrim-in motion-reduce:open:animate-scrim-in"
     >
       {draft && (
         <form

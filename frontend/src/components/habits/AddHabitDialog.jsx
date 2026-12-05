@@ -139,7 +139,7 @@ const AddHabitDialog = ({ onAdd, onClose }) => {
       aria-labelledby="add-habit-title"
       onClose={onClose}
       onClick={(e) => e.target === ref.current && ref.current.close()}
-      className="fixed inset-0 m-auto max-h-[calc(100dvh-64px)] w-[920px] max-w-[calc(100%-64px)] overflow-y-auto rounded-3xl border border-rule bg-surface p-0 text-ink shadow-[0_28px_72px_-28px_rgba(0,0,0,.55)] backdrop:bg-black/50 add-dialog"
+      className="fixed inset-0 m-auto max-h-[calc(100dvh-64px)] w-[920px] max-w-[calc(100%-64px)] overflow-y-auto rounded-3xl border border-rule bg-surface p-0 text-ink shadow-[0_28px_72px_-28px_rgba(0,0,0,.55)] backdrop:bg-black/50 open:animate-add-in backdrop:animate-scrim-in motion-reduce:open:animate-scrim-in"
     >
       <form onSubmit={submit} noValidate className="flex flex-col">
         <div className="flex items-start justify-between gap-4 px-8 pb-2 pt-6">
