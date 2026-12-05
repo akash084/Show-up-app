@@ -1,3 +1,4 @@
+import Logo from '../ui/Logo.jsx'
 import ThemeSwitch from '../ui/ThemeSwitch.jsx'
 
 const icons = {
@@ -11,24 +12,32 @@ const icons = {
   Habits: <path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" />,
 }
 
-const defaultLinks = [{ label: 'Today', active: true }, { label: 'Week' }, { label: 'Habits' }]
+const labels = ['Today', 'Week', 'Habits']
 
 /** Left sidebar (flex column): wordmark, nav, then the appearance switch and footnote pinned to the bottom.
  *  Below ~840px the parent's flex-wrap drops it above the main area. */
-const Sidebar = ({ links = defaultLinks, theme, onThemeChange }) => (
-  <aside className="flex flex-auto flex-col gap-8 border-r border-rule bg-surface px-5 py-7 min-[840px]:flex-none min-[840px]:basis-[264px]">
+const Sidebar = ({ current = 'Today', onNavigate, theme, onThemeChange }) => (
+  <aside className="flex flex-auto flex-col gap-8 border-r border-rule bg-surface px-5 py-7 min-[840px]:sticky min-[840px]:top-0 min-[840px]:h-dvh min-[840px]:flex-none min-[840px]:basis-[264px] min-[840px]:self-start min-[840px]:overflow-y-auto">
     <a
       href="#"
-      className="inline-flex min-h-11 items-center self-start rounded-lg px-2 font-display text-2xl font-semibold tracking-[-0.01em] text-ink no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+      aria-label="Show Up, home"
+      onClick={(e) => {
+        e.preventDefault()
+        onNavigate?.('Today')
+      }}
+      className="inline-flex min-h-11 items-center self-start rounded-lg px-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
     >
-      Show <span className="mark">Up</span>
+      <Logo />
     </a>
 
     <nav aria-label="Main" className="flex flex-col gap-1">
-      {links.map(({ label, active }) => (
+      {labels.map((label) => {
+        const active = label === current
+        return (
         <button
           key={label}
           type="button"
+          onClick={() => onNavigate?.(label)}
           aria-current={active ? 'page' : undefined}
           className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl px-3.5 text-[15px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-surface ${
             active ? 'bg-accent-soft text-accent-ink' : 'text-ink-2 hover:bg-rule hover:text-ink'
@@ -39,7 +48,8 @@ const Sidebar = ({ links = defaultLinks, theme, onThemeChange }) => (
           </svg>
           {label}
         </button>
-      ))}
+        )
+      })}
     </nav>
 
     <div className="mt-auto flex flex-col gap-3">

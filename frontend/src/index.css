@@ -20,3 +20,20 @@ body {
   );
   padding: 0 2px;
 }
+
+/* Edit drawer: slide in from the right (240ms); scrim fades (200ms). Opacity only for reduced motion. */
+dialog.drawer[open] { animation: drawer-in 240ms var(--ease-out); }
+dialog.drawer[open]::backdrop { animation: scrim-in 200ms var(--ease-out); }
+@keyframes drawer-in { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+@keyframes scrim-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  dialog.drawer[open] { animation-name: scrim-in; }
+}
+
+/* Add habit dialog: fade + rise 240ms; opacity only for reduced motion. */
+dialog.add-dialog[open] { animation: add-in 240ms var(--ease-out); }
+dialog.add-dialog[open]::backdrop { animation: scrim-in 200ms var(--ease-out); }
+@keyframes add-in { from { opacity: 0; transform: translateY(12px) scale(.985); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  dialog.add-dialog[open] { animation-name: scrim-in; }
+}

@@ -1,3 +1,4 @@
+import Logo from '../ui/Logo.jsx'
 import Button from '../ui/Button.jsx'
 
 const defaultLinks = [
@@ -15,9 +16,7 @@ const PlusIcon = () => (
 const Navbar = ({ links = defaultLinks, onAdd }) => (
   <header className="border-b border-rule">
     <div className="mx-auto flex max-w-[1160px] flex-wrap items-center justify-between gap-3 px-8 py-3">
-      <a href="#" className="font-display text-2xl font-bold tracking-[-0.01em] text-ink no-underline">
-        Show <span className="mark">Up</span>
-      </a>
+      <a href="#" aria-label="Show Up, home" className="inline-flex"><Logo /></a>
       <nav aria-label="Main" className="flex gap-1">
         {links.map(({ label, active }) => (
           <a

@@ -7,13 +7,13 @@ const PlusIcon = () => (
 )
 
 /** Top row: weekday eyebrow + date on the left, "Add a habit" button on the right. */
-const DateHeader = ({ weekday, date }) => (
+const DateHeader = ({ weekday, date, onAdd }) => (
   <div className="flex flex-wrap items-end justify-between gap-4">
     <div className="flex flex-col gap-1.5">
       <span className="text-xs font-bold uppercase tracking-[0.1em] text-ink-2">{weekday}</span>
       <h1 className="m-0 font-display text-5xl font-normal leading-[52px] tracking-[-0.02em] text-ink">{date}</h1>
     </div>
-    <Button>
+    <Button onClick={onAdd}>
       <PlusIcon />
       Add a habit
     </Button>
