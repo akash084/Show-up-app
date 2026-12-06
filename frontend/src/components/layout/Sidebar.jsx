@@ -1,5 +1,7 @@
+import { motion } from 'motion/react'
 import Logo from '../ui/Logo.jsx'
 import ThemeSwitch from '../ui/ThemeSwitch.jsx'
+import { spring } from '../../lib/motion.js'
 
 const icons = {
   Today: (
@@ -23,7 +25,7 @@ const icons = {
 const labels = ['Today', 'Week', 'Habits']
 
 const Icon = ({ children }) => (
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="relative shrink-0">
     {children}
   </svg>
 )
@@ -34,7 +36,7 @@ const itemClass =
 
 /** Text label that fades and shrinks away in the rail (it stays in the accessible name). */
 const Label = ({ children }) => (
-  <span className="max-w-[200px] overflow-hidden whitespace-nowrap [transition:opacity_160ms_var(--ease-out),max-width_240ms_var(--ease-in-out)] rail:max-w-0 rail:opacity-0">
+  <span className="relative max-w-[200px] overflow-hidden whitespace-nowrap [transition:opacity_160ms_var(--ease-out),max-width_240ms_var(--ease-in-out)] rail:max-w-0 rail:opacity-0">
     {children}
   </span>
 )
@@ -54,7 +56,18 @@ const Tip = ({ children }) => (
  * collapsed: icon rail (76px) instead of the full 264px sidebar; widths animate over 240ms.
  * Below 840px the parent's flex-wrap puts it above the main area as a top bar, and collapsing doesn't apply.
  */
-const Sidebar = ({ current = 'Today', onNavigate, theme, onThemeChange, collapsed = false, onToggleCollapsed }) => {
+const Sidebar = ({
+  current = 'Today',
+  onNavigate,
+  theme,
+  onThemeChange,
+  collapsed = false,
+  onToggleCollapsed,
+  done,
+  total,
+  timeTint = false,
+  onTimeTintChange,
+}) => {
   const nextTheme = theme === 'dark' ? 'light' : 'dark'
 
   return (
@@ -66,15 +79,15 @@ const Sidebar = ({ current = 'Today', onNavigate, theme, onThemeChange, collapse
       <div className="flex min-h-11 items-center">
         <a
           href="#"
-          aria-label="Show Up, home"
+          aria-label={typeof total === 'number' ? `Show Up, home. ${done} of ${total} done today` : 'Show Up, home'}
           onClick={(e) => {
             e.preventDefault()
             onNavigate?.('Today')
           }}
           className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg px-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-surface rail:px-0"
         >
-          <Logo className="rail:hidden" />
-          <Logo variant="mark" height={40} className="hidden rail:block" />
+          <Logo className="rail:hidden" done={done} total={total} />
+          <Logo variant="mark" height={40} className="hidden rail:block" done={done} total={total} />
         </a>
       </div>
 
@@ -87,8 +100,17 @@ const Sidebar = ({ current = 'Today', onNavigate, theme, onThemeChange, collapse
               type="button"
               onClick={() => onNavigate?.(label)}
               aria-current={active ? 'page' : undefined}
-              className={`${itemClass} inline-flex ${active ? 'bg-accent-soft text-accent-ink' : 'text-ink-2 hover:bg-rule hover:text-ink'}`}
+              className={`${itemClass} inline-flex duration-200 ${active ? 'text-accent-ink' : 'text-ink-2 hover:bg-rule hover:text-ink'}`}
             >
+              {active && (
+                <motion.span
+                  layoutId="nav-pill"
+                  layoutDependency={current}
+                  transition={spring.snappy}
+                  aria-hidden="true"
+                  className="absolute inset-0 rounded-xl bg-accent-soft"
+                />
+              )}
               <Icon>{icons[label]}</Icon>
               <Label>{label}</Label>
               <Tip>{label}</Tip>
@@ -118,6 +140,20 @@ const Sidebar = ({ current = 'Today', onNavigate, theme, onThemeChange, collapse
         <div className="rail:hidden">
           <ThemeSwitch value={theme} onChange={onThemeChange} />
         </div>
+        {onTimeTintChange && (
+          <button
+            type="button"
+            role="switch"
+            aria-checked={timeTint}
+            onClick={() => onTimeTintChange(!timeTint)}
+            className="hidden min-h-11 cursor-pointer items-center justify-between gap-3 rounded-xl px-2 text-left text-[13px] font-bold text-ink-2 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-surface min-[840px]:flex rail:hidden"
+          >
+            Warm with time of day
+            <span className={`relative h-6 w-10 shrink-0 rounded-full transition-colors duration-200 ${timeTint ? 'bg-accent' : 'bg-rule'}`}>
+              <span className={`absolute left-0.5 top-0.5 size-5 rounded-full bg-surface shadow-card transition-transform duration-200 ease-[var(--spring)] ${timeTint ? 'translate-x-4' : ''}`} />
+            </span>
+          </button>
+        )}
         <button
           type="button"
           onClick={() => onThemeChange(nextTheme)}

@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import WeekGrid, { Circle } from './WeekGrid.jsx'
+import WordReveal from '../motion/WordReveal.jsx'
+import { useCountUp } from '../../lib/useCountUp.js'
 import {
   DAY_LONG,
   addDays,
@@ -21,12 +23,25 @@ const Chevron = ({ d }) => (
   </svg>
 )
 
+/** Summary tile; the number counts up from 0 once per visit (motion 09). */
 const Stat = ({ value, caption }) => (
   <div className="flex flex-col gap-0.5 rounded-[18px] border border-rule bg-surface px-[22px] py-[18px] shadow-card">
-    <span className="font-display text-[40px] font-medium leading-[46px] tracking-[-0.02em]">{value}</span>
+    <span className="font-display text-[40px] font-medium leading-[46px] tracking-[-0.02em] tabular-nums">
+      <CountUp value={value} />
+    </span>
     <span className="text-sm leading-5 text-ink-2">{caption}</span>
   </div>
 )
+
+const CountUp = ({ value }) => {
+  const shown = useCountUp(value)
+  return (
+    <>
+      <span aria-hidden="true">{shown}</span>
+      <span className="sr-only">{value}</span>
+    </>
+  )
+}
 
 /** Weekly note from the week's numbers (stands in until the encouragement service exists). 1-2 sentences. */
 const weeklyNote = ({ rows, totals, fullDays, current }) => {
@@ -53,6 +68,11 @@ const weeklyNote = ({ rows, totals, fullDays, current }) => {
 const WeekPage = ({ habits: all, onToggle }) => {
   const [offset, setOffset] = useState(0) // 0 = this week, -1 = last week, ...
   const [pulseId, setPulseId] = useState(null)
+  const [navigated, setNavigated] = useState(false) // the grid only fills in on arrival, not on week switch
+  const go = (next) => {
+    setNavigated(true)
+    setOffset(next)
+  }
   const pulseTimer = useRef(null)
   useEffect(() => () => clearTimeout(pulseTimer.current), [])
 
@@ -85,6 +105,8 @@ const WeekPage = ({ habits: all, onToggle }) => {
   const fullDays = totals.filter((t) => !t.future && t.tracked > 0 && t.done === t.tracked).length
   const longest = habits.reduce((a, h) => (!a || h.streak > a.streak ? h : a), null)
   const note = weeklyNote({ rows, totals, fullDays, current })
+  // The grid fill is this page's moment on arrival, so the note only writes itself in when it changes later.
+  const [firstNote] = useState(note.text)
 
   const title = current ? 'This week' : offset === -1 ? 'Last week' : `Week of ${start.getDate()} ${start.toLocaleDateString('en-GB', { month: 'long' })}`
 
@@ -111,16 +133,16 @@ const WeekPage = ({ habits: all, onToggle }) => {
           </p>
         </div>
         <div role="group" aria-label="Choose week" className="flex items-center gap-1">
-          <button type="button" className={iconBtn} aria-label="Previous week" disabled={!canGoBack} onClick={() => setOffset((o) => o - 1)}>
+          <button type="button" className={iconBtn} aria-label="Previous week" disabled={!canGoBack} onClick={() => go((o) => o - 1)}>
             <Chevron d="M15 5l-7 7 7 7" />
           </button>
-          <button type="button" className={iconBtn} aria-label="Next week" disabled={current} onClick={() => setOffset((o) => Math.min(0, o + 1))}>
+          <button type="button" className={iconBtn} aria-label="Next week" disabled={current} onClick={() => go((o) => Math.min(0, o + 1))}>
             <Chevron d="M9 5l7 7-7 7" />
           </button>
           <button
             type="button"
             disabled={current}
-            onClick={() => setOffset(0)}
+            onClick={() => go(0)}
             className="inline-flex min-h-11 cursor-pointer items-center rounded-xl border-[1.5px] border-line px-3.5 text-[15px] font-bold text-ink transition-colors hover:bg-rule disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
           >
             This week
@@ -142,7 +164,9 @@ const WeekPage = ({ habits: all, onToggle }) => {
         className="flex flex-col gap-2.5 rounded-[18px] border border-rule bg-surface px-6 py-[22px] shadow-card"
       >
         <span className="text-xs font-bold uppercase tracking-[0.1em] text-ink-2">A note for your week</span>
-        <p className="m-0 font-display text-xl italic leading-7 text-ink">{note.text}</p>
+        <p key={note.text} className="m-0 font-display text-xl italic leading-7 text-ink">
+          <WordReveal text={note.text} animate={note.text !== firstNote} />
+        </p>
         <p className="m-0 text-[15px] leading-[22px] text-ink-2">
           Try this: <span className="highlight font-bold text-ink">{note.tryThis}</span>
         </p>
@@ -155,6 +179,7 @@ const WeekPage = ({ habits: all, onToggle }) => {
         totals={totals}
         range={range}
         pulseId={pulseId}
+        popIn={!navigated}
         onToggle={toggle}
       />
 

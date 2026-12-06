@@ -1,4 +1,7 @@
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import ModeBadge from '../ui/ModeBadge.jsx'
+import Streak from '../motion/Streak.jsx'
+import { ease } from '../../lib/motion.js'
 
 // Shared grid so header and rows line up. Density follows the table's own width (container query at 1000px),
 // so collapsing the sidebar switches it to the comfortable layout. Below ~700px it scrolls sideways.
@@ -31,8 +34,13 @@ const StreakUnit = ({ n }) =>
     'days'
   )
 
-/** div-grid table (role=table) of habits. Each habit: { id, name, cat, std, ch, su, level, streak, paused }. */
-const HabitsTable = ({ habits, onEdit, onTogglePause }) => (
+/**
+ * div-grid table (role=table) of habits. Each habit: { id, name, cat, std, ch, su, level, streak, paused }.
+ * Rows glide to their new slot on filter / pause / resume and fade out when they leave (motion 07).
+ */
+const HabitsTable = ({ habits, onEdit, onTogglePause }) => {
+  const reduced = useReducedMotion()
+  return (
   <div className="@container overflow-x-auto rounded-[18px] border border-rule bg-surface shadow-card">
     <div role="table" aria-label="Your habits">
       <div role="row" className={`${grid} min-h-11 border-b border-rule @min-[1000px]:min-h-[52px]`}>
@@ -50,13 +58,19 @@ const HabitsTable = ({ habits, onEdit, onTogglePause }) => (
         </span>
       </div>
 
+      <AnimatePresence initial={false} mode="popLayout">
       {habits.map((h) => {
         const lvl = (key) => (!h.paused && h.level === key ? 'font-bold text-ink' : '')
         return (
-          <div
+          <motion.div
             key={h.id}
             role="row"
-            className={`${grid} min-h-[68px] border-b border-rule transition last:border-b-0 hover:bg-paper @min-[1000px]:min-h-[92px] ${h.paused ? 'opacity-[.62]' : ''}`}
+            layout={!reduced}
+            initial={{ opacity: 0, scale: reduced ? 1 : 0.96 }}
+            animate={{ opacity: h.paused ? 0.62 : 1, scale: 1 }}
+            exit={{ opacity: 0, scale: reduced ? 1 : 0.96, transition: { duration: 0.2, ease: ease.out } }}
+            transition={{ duration: 0.3, ease: ease.out }}
+            className={`${grid} min-h-[68px] border-b border-rule bg-surface transition-colors last:border-b-0 hover:bg-paper @min-[1000px]:min-h-[92px]`}
           >
             <span role="cell" className="flex flex-col gap-0.5 py-3">
               <span className="text-base font-bold leading-5 @min-[1000px]:text-[19px] @min-[1000px]:leading-[26px]">{h.name}</span>
@@ -75,14 +89,12 @@ const HabitsTable = ({ habits, onEdit, onTogglePause }) => (
                 className="gap-[5px] text-[11px] @min-[1000px]:gap-1.5 @min-[1000px]:text-[13px]"
               />
             </span>
-            <span role="cell" className="flex items-center gap-1.5 text-[13px] leading-[18px]">
-              <Svg size={14}>
-                <path d="M12 3c.8 3.4 5 5.4 5 10.2A5 5 0 0 1 7 13.4c0-2.4 1.4-3.9 2.4-4.9.3 1.5 1 2.4 1.9 2.9.4-3-.4-5.6.7-8.4z" />
-              </Svg>
-              <span className="font-display text-base font-semibold @min-[1000px]:text-[22px]">{h.streak}</span>
-              <span className="text-ink-2">
-                <StreakUnit n={h.streak} />
-              </span>
+            <span role="cell" className="text-[13px] leading-[18px]">
+              <Streak value={h.streak} numberClass="font-display text-base font-semibold @min-[1000px]:text-[22px]">
+                <span className="text-ink-2">
+                  <StreakUnit n={h.streak} />
+                </span>
+              </Streak>
             </span>
             <span role="cell" className="flex justify-end">
               <button type="button" className={iconBtn} aria-label={`Edit ${h.name}`} onClick={() => onEdit(h.id)}>
@@ -100,11 +112,13 @@ const HabitsTable = ({ habits, onEdit, onTogglePause }) => (
                 <Svg strokeWidth={2.2}>{h.paused ? <path d="M8 5.5v13l10-6.5z" /> : <path d="M9 6v12M15 6v12" />}</Svg>
               </button>
             </span>
-          </div>
+          </motion.div>
         )
       })}
+      </AnimatePresence>
     </div>
   </div>
-)
+  )
+}
 
 export default HabitsTable

@@ -18,7 +18,9 @@ const HabitsPage = ({ habits, setHabits, onAdd, onNotify }) => {
 
   const active = habits.filter((h) => !h.paused).length
   const count = (c) => (c === 'All' ? habits.length : habits.filter((h) => h.cat === c).length)
-  const visible = filter === 'All' ? habits : habits.filter((h) => h.cat === filter)
+  const shown = filter === 'All' ? habits : habits.filter((h) => h.cat === filter)
+  // Paused habits sort to the bottom (stable, so the rest keep their order).
+  const visible = [...shown.filter((h) => !h.paused), ...shown.filter((h) => h.paused)]
   const editing = habits.find((h) => h.id === editingId) ?? null
 
   const togglePause = (id) => setHabits((prev) => prev.map((h) => (h.id === id ? { ...h, paused: !h.paused } : h)))

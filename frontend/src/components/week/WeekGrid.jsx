@@ -67,9 +67,10 @@ const todayCol = 'self-stretch bg-accent-soft'
 
 /**
  * Habits by day (role=table). Only today's cells are buttons; past cells are images with a label.
+ * popIn: cells pop in, staggered left to right (motion 09).
  * rows: [{ habit, statuses[7], done, of }] · totals: [{ future, tracked, done }] · todayIndex: -1 if not this week.
  */
-const WeekGrid = ({ days, todayIndex, rows, totals, range, pulseId, onToggle }) => {
+const WeekGrid = ({ days, todayIndex, rows, totals, range, pulseId, onToggle, popIn = true }) => {
   const sumDone = rows.reduce((a, r) => a + r.done, 0)
 
   return (
@@ -109,7 +110,7 @@ const WeekGrid = ({ days, todayIndex, rows, totals, range, pulseId, onToggle }) 
           </span>
         </div>
 
-        {rows.map(({ habit: h, statuses, done, of }) => (
+        {rows.map(({ habit: h, statuses, done, of }, r) => (
           <div
             key={h.id}
             role="row"
@@ -123,6 +124,8 @@ const WeekGrid = ({ days, todayIndex, rows, totals, range, pulseId, onToggle }) 
             {statuses.map((s, i) => {
               const live = i === todayIndex
               const label = s ? `${h.name}, ${DAY_LONG[i]}: ${words[s]}` : `${h.name}, ${DAY_LONG[i]}: no record`
+              // Fill left to right, column by column (motion 09). Cells keep their element across week switches, so it runs once.
+              const pop = { animationDelay: `${(i * rows.length + r) * 20 + 80}ms` }
               return (
                 <span key={i} role="cell" className={`grid min-h-11 place-items-center ${live ? todayCol : ''}`}>
                   {live ? (
@@ -133,10 +136,14 @@ const WeekGrid = ({ days, todayIndex, rows, totals, range, pulseId, onToggle }) 
                       onClick={() => onToggle(h.id)}
                       className="group grid size-11 cursor-pointer place-items-center rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
                     >
-                      <Circle status={s} pulse={pulseId === h.id} className="group-active:scale-[.94]" />
+                      <span className={`grid place-items-center ${popIn ? 'cell-pop' : ''}`} style={popIn ? pop : undefined}>
+                        <Circle status={s} pulse={pulseId === h.id} className="group-active:scale-[.94]" />
+                      </span>
                     </button>
                   ) : s ? (
-                    <Circle status={s} label={label} />
+                    <span className={`grid place-items-center ${popIn ? 'cell-pop' : ''}`} style={popIn ? pop : undefined}>
+                      <Circle status={s} label={label} />
+                    </span>
                   ) : (
                     <span role="img" aria-label={label} />
                   )}

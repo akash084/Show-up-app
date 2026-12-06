@@ -1,0 +1,88 @@
+/* Show Up motion: CSS parts of the 12 interaction animations.
+   Import after tokens.css. Uses only token colours. Every rule has a reduced-motion fallback at the bottom. */
+:root {
+  --ease-out: cubic-bezier(.2, .8, .2, 1);
+  --ease-io: cubic-bezier(.65, 0, .35, 1);
+  --spring: cubic-bezier(.34, 1.56, .64, 1);
+}
+
+/* 01 Sun rises with your day (see SunProgress.tsx) */
+.sun-progress__sun { transition: transform 420ms var(--spring); }
+.sun-progress__tick { stroke-dasharray: 20 40; transition: stroke-dashoffset 320ms var(--ease-io) 300ms; }
+
+/* 02 Empty state peek: put .peek-sun on the sun path inside the logo SVG */
+@keyframes peek { 0% { transform: translateY(26px); } 70% { transform: translateY(7px); } 100% { transform: translateY(10px); } }
+.peek-sun { transform: translateY(10px); animation: peek 900ms var(--ease-out) 150ms both; }
+
+/* 03 Streak odometer (see StreakOdometer.tsx) */
+.odo { display: inline-flex; line-height: 1; font-variant-numeric: tabular-nums; }
+.odo__col { display: inline-block; height: 1em; overflow: hidden; max-width: .66em; transition: max-width 300ms var(--ease-out), opacity 200ms; }
+.odo__col--hidden { max-width: 0; opacity: 0; }
+.odo__strip { display: flex; flex-direction: column; transition: transform 420ms var(--spring); }
+.odo__strip > span { height: 1em; width: .66em; text-align: center; }
+@keyframes flick {
+  0% { transform: scale(1); filter: none; }
+  20% { transform: scale(1.28) rotate(-7deg); filter: drop-shadow(0 0 10px var(--accent)); }
+  40% { transform: scale(1.1) rotate(5deg); }
+  60% { transform: scale(1.2) rotate(-3deg); filter: drop-shadow(0 0 8px var(--accent)); }
+  100% { transform: scale(1); filter: none; }
+}
+.flame--flick { animation: flick 900ms var(--ease-out); }
+.milestone-tag { opacity: 0; transform: translateY(4px); transition: opacity 200ms, transform 200ms var(--ease-out); }
+.milestone-tag--on { opacity: 1; transform: none; }
+
+/* 04 Check-off sweep: card needs position:relative; overflow:hidden. Add .is-done when checked. */
+.sweep { position: absolute; inset: 0; background: var(--success-soft); clip-path: circle(0px at 34px 34px); transition: clip-path 420ms var(--ease-out); }
+.is-done > .sweep { clip-path: circle(150% at 34px 34px); }
+
+/* 05 Milestone stamp (the burst itself is canvas-confetti, see celebrate.ts) */
+@keyframes stamp { 0% { transform: scale(.5); opacity: 0; } 60% { transform: scale(1.1); opacity: 1; } 100% { transform: scale(1); } }
+.stamp { animation: stamp 360ms var(--spring) both; }
+
+/* 07 Habit rows: positioned rows with transform; see MOTION.md for the Framer version */
+.reorder-list { position: relative; transition: height 300ms var(--ease-out); }
+.reorder-row { position: absolute; inset-inline: 0; top: 0; transition: transform 300ms var(--ease-out), opacity 200ms var(--ease-out); }
+.reorder-row--gone { pointer-events: none; }
+
+/* 08 Save morph: button with a label and an absolutely centred tick SVG */
+.save-btn { position: relative; width: 150px; overflow: hidden; transition: width 240ms var(--ease-io), border-radius 240ms var(--ease-io), background-color 200ms; }
+.save-btn--ok { width: 44px; border-radius: 22px; background: var(--success); }
+.save-btn__label { transition: opacity 120ms; white-space: nowrap; }
+.save-btn--ok .save-btn__label { opacity: 0; }
+.save-btn__tick { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+.save-btn__tick path { stroke-dasharray: 22; stroke-dashoffset: 22; transition: stroke-dashoffset 240ms var(--ease-io) 160ms; }
+.save-btn--ok .save-btn__tick path { stroke-dashoffset: 0; }
+@keyframes card-enter { 0% { opacity: 0; transform: translateY(-18px) scale(.96); } 70% { opacity: 1; transform: translateY(2px) scale(1.02); } 100% { transform: none; } }
+@keyframes card-ring { 0% { box-shadow: 0 0 0 2px var(--accent); } 100% { box-shadow: 0 0 0 2px transparent; } }
+.card-enter { animation: card-enter 320ms var(--spring) both, card-ring 1200ms var(--ease-out) 320ms both; }
+
+/* 09 Week grid fill: set style="animation-delay: …" per cell (see MOTION.md) */
+@keyframes cell-pop { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: none; } }
+.cell-pop { animation: cell-pop 200ms var(--ease-out) both; }
+
+/* 10 AI note words (see WordReveal.tsx) */
+@keyframes word-in { from { opacity: 0; transform: translateY(4px); filter: blur(2px); } to { opacity: 1; transform: none; filter: none; } }
+.word { display: inline-block; margin-right: .26em; animation: word-in 220ms var(--ease-out) both; }
+
+/* 11 Time-of-day warmth: lib/timeTint.js sets --bg-tint on <html> (keeps the theme's text colour fade too) */
+body { background-color: var(--bg-tint, var(--bg)); transition: background-color 600ms var(--ease-io), color 300ms var(--ease-io); }
+
+/* 12 Show Up Mode shift: wrap the two targets (and the two badges) in .swap; add .is-showup to the card */
+.swap { display: grid; }
+.swap > * { grid-area: 1 / 1; transform-origin: left center; transition: opacity 360ms var(--ease-io), transform 360ms var(--ease-io); }
+.swap > :last-child { opacity: 0; transform: translateY(-6px) scale(1.08); }
+.is-showup .swap > :first-child { opacity: 0; transform: translateY(6px) scale(.9); }
+.is-showup .swap > :last-child { opacity: 1; transform: none; }
+.mode-card { transition: background-color 360ms var(--ease-io), border-color 360ms, box-shadow 360ms; }
+.mode-card.is-showup { background: var(--showup-soft); border-color: transparent; box-shadow: none; }
+
+/* Reduced motion: end states, no movement */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0ms !important;
+    transition-delay: 0ms !important;
+  }
+}
