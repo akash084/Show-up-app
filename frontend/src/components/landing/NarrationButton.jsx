@@ -1,7 +1,8 @@
 // "Hear the story": opt-in narration that follows the scroll. Spec: design/LANDING.md, "Narration".
 // Off by default (browsers block autoplay, and it must never autoplay). One <audio>, one clip per beat (lib/narration.js).
-// - Next beat while a clip is speaking: let the sentence finish, then play it.
-// - Jumped further: fade the current clip out over ~200ms and play where the reader is.
+// - Scrolled into a new section: cut the current clip at once and play the new section's clip as soon as the scroll settles.
+// - Next beat in the same section while a clip is speaking: let the sentence finish, then play it.
+// - Jumped further within a section: fade the current clip out over ~200ms and play where the reader is.
 // - Esc or a second press stops it. Pauses when the tab is hidden.
 // Styles: src/styles/landing.css (.nar*). Mount once in the landing page, after the sections.
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -61,6 +62,17 @@ export default function NarrationButton() {
     [fadeThen, play],
   )
 
+  // Silence the current clip now, without a fade. cur = -1 makes the next change() play straight away.
+  const cut = useCallback(() => {
+    const a = audio.current
+    pending.current = false
+    window.clearInterval(fade.current)
+    a.pause()
+    a.volume = 1
+    cur.current = -1
+    setCaption(null)
+  }, [])
+
   const stop = useCallback(() => {
     pending.current = false
     window.clearTimeout(debounce.current)
@@ -94,13 +106,21 @@ export default function NarrationButton() {
   useEffect(() => {
     if (!on) return
     const check = () => {
-      want.current = activeCue()
+      const i = activeCue()
+      want.current = i
+      // Left the section the clip belongs to: stop talking about it right away.
+      if (cur.current >= 0 && NARRATION[i].section !== NARRATION[cur.current].section) cut()
       window.clearTimeout(debounce.current)
       // Read the position again when the scroll settles, not the one from the first event of the burst.
-      debounce.current = window.setTimeout(() => {
-        want.current = activeCue()
-        change(want.current)
-      }, 380)
+      // After a cut the wait is short, so the new section starts almost at once without playing every
+      // section a fast fling passes through.
+      debounce.current = window.setTimeout(
+        () => {
+          want.current = activeCue()
+          change(want.current)
+        },
+        cur.current < 0 ? 120 : 380,
+      )
     }
     const hide = () => {
       if (document.hidden) audio.current?.pause()
@@ -118,7 +138,7 @@ export default function NarrationButton() {
       document.removeEventListener('visibilitychange', hide)
       document.removeEventListener('keydown', esc)
     }
-  }, [on, change, stop])
+  }, [on, change, cut, stop])
 
   const toggle = () => {
     if (on) {
