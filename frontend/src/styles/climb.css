@@ -1,0 +1,235 @@
+/* Your climb: hero character and climb-scene motion. Import in globals.css after tokens.css.
+   Character colours (skin, hair, pants) are illustration, not UI, so they live here as fixed values.
+   Everything that is UI uses tokens. Spec: design/CLIMB.md. */
+
+/* rank visibility: a part with .tier.t3.t4 shows at ranks 3 and 4 only */
+.climb-hero[data-tier="1"] .tier:not(.t1) { display: none; }
+.climb-hero[data-tier="2"] .tier:not(.t2) { display: none; }
+.climb-hero[data-tier="3"] .tier:not(.t3) { display: none; }
+.climb-hero[data-tier="4"] .tier:not(.t4) { display: none; }
+.climb-hero[data-tier="5"] .tier:not(.t5) { display: none; }
+
+.climb-hero .ch-skin  { fill: #F1C7A3; }
+.climb-hero .ch-hair  { fill: #7A3B1E; stroke: #3A1D0F; stroke-width: 2; }
+.climb-hero .ch-ink   { fill: none; stroke: #231A14; stroke-width: 3; stroke-linecap: round; }
+.climb-hero .ch-shirt { fill: var(--shirt, #6B5A4D); transition: fill 500ms; }
+.climb-hero .ch-pants { fill: #6B5A4D; }
+.climb-hero .ch-boot  { fill: #231A14; }
+.climb-hero .ch-scarf, .climb-hero .eyes-glow { fill: #FF8F5E; } /* dark accent: the hero always sits on a dark stage */
+
+/* idle life: scarf sways, body breathes, aura flickers (Veteran, Legend) */
+.climb-hero .tail     { transform-origin: 118px 106px; animation: climb-wave 1.8s ease-in-out infinite; }
+.climb-hero .body-bob { transform-origin: 100px 250px; animation: climb-breathe 3.2s ease-in-out infinite; }
+.climb-hero .aura     { transform-origin: 100px 240px; animation: climb-flick 1.2s ease-in-out infinite alternate; }
+@keyframes climb-wave    { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-8deg) skewX(-6deg); } }
+@keyframes climb-breathe { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.012); } }
+@keyframes climb-flick   { from { transform: scale(1, 1); opacity: .85; } to { transform: scale(1.04, 1.08); opacity: 1; } }
+
+/* rank up, landing preview version: one soft pop and one ring (the /climb page uses rankup.json instead) */
+.climb-pop  { animation: climb-pop 500ms ease-out; }
+.climb-ring { position: absolute; left: 50%; top: 56%; width: 40%; aspect-ratio: 1; margin: -20% 0 0 -20%;
+              border-radius: 50%; border: 2px solid var(--accent); opacity: 0; pointer-events: none; }
+.climb-pop + .climb-ring, .climb-ring.go { animation: climb-ring 900ms ease-out; }
+@keyframes climb-pop  { 0% { transform: scale(.97); opacity: .6; } 100% { transform: none; opacity: 1; } }
+@keyframes climb-ring { 0% { transform: scale(.6); opacity: .9; } 100% { transform: scale(3.2); opacity: 0; } }
+
+/* trail: the walked part draws with stroke-dashoffset (pathLength="1") */
+.climb-walked { stroke-dasharray: 1; transition: stroke-dashoffset 450ms cubic-bezier(.2,.8,.2,1); }
+.climb-climber { transition: transform 450ms cubic-bezier(.2,.8,.2,1); }
+
+@media (prefers-reduced-motion: reduce) {
+  .climb-hero .tail, .climb-hero .body-bob, .climb-hero .aura,
+  .climb-pop, .climb-ring, .climb-ring.go { animation: none; }
+  .climb-hero .ch-shirt, .climb-walked, .climb-climber { transition: none; }
+}
+
+/* ---- /climb page and habit journeys (design/CLIMB.md; reference design/reference/climb/index.html) ----
+   Follows the app theme. UI colours are the Ember tokens; the scenery has its own two palettes below:
+   light is a daytime range (warm sand, no stars), dark is the reference's night range. */
+.climb-page {
+  --panel2: #F6EFE6; --faint: #EFE5D9; --acc2: #E8834F; --gold: #F5C46B; --mute: #968674;
+  --cp-far: #EFE4D7; --cp-grad-top: #D8C3AE; --cp-grad-bot: #F1E7DC; --cp-ridge: #A8927E;
+  --cp-mtn: #D6C2AE; --cp-mtn2: #E6D9CA; --cp-snow: #FFFFFF; --cp-star: transparent; --cp-trail: #A8927E;
+  display: flex; flex-direction: column; gap: clamp(1.2rem, 2vw, 1.6rem); color: var(--ink);
+}
+[data-theme="dark"] .climb-page {
+  --panel2: #2A211B; --faint: #3A2F27; --acc2: #C2410C; --mute: #8C7B6E;
+  --cp-far: #2C221B; --cp-grad-top: #4A382C; --cp-grad-bot: #241C17; --cp-ridge: #6B5A4D;
+  --cp-mtn: #3A2F27; --cp-mtn2: #2E251F; --cp-snow: #F6EBDD; --cp-star: #F6EBDD; --cp-trail: #6B5A4D;
+}
+/* The walk and flag Lottie files draw the climber and flagpole in cream for a night sky: ink by day. */
+:root:not([data-theme="dark"]) .climb-page .cp-lot-in [fill="rgb(246,235,221)"] { fill: var(--ink); }
+:root:not([data-theme="dark"]) .climb-page .cp-lot-in [stroke="rgb(246,235,221)"] { stroke: var(--ink); }
+.cp-grad-top { stop-color: var(--cp-grad-top); } .cp-grad-bot { stop-color: var(--cp-grad-bot); }
+
+.climb-page h1, .climb-page h2, .climb-page h3 { font-family: var(--font-display); font-weight: 700; letter-spacing: -.02em; margin: 0; line-height: 1.05; }
+.climb-page p { margin: 0; }
+
+.cp-top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem 2rem; }
+.cp-top h1 { font-size: clamp(2.2rem, 1.4rem + 3vw, 3.6rem); }
+.cp-sub { margin-top: .5rem !important; color: var(--ink-2); }
+.cp-preview { background: var(--surface); border-radius: 999px; padding: .55rem 1.1rem; display: flex; align-items: center; gap: .9rem; flex-wrap: wrap; min-height: 2.75rem; }
+.cp-preview label { font-size: .9rem; color: var(--ink-2); white-space: nowrap; }
+.cp-preview input[type=range] { width: min(46vw, 16rem); accent-color: var(--accent); }
+.cp-preview output { font-weight: 700; min-width: 4ch; font-variant-numeric: tabular-nums; }
+@media (max-width: 560px) {
+  .cp-preview { width: 100%; border-radius: 16px; gap: .6rem .9rem; }
+  .cp-preview input[type=range] { flex: 1 1 8rem; width: auto; min-width: 0; }
+}
+.cp-back { background: var(--accent); color: var(--on-accent); border: 0; border-radius: 999px; padding: 0 1rem; min-height: 2.75rem; font-weight: 700; cursor: pointer; margin: -.3rem -.6rem -.3rem 0; }
+.cp-back:active { transform: scale(.97); }
+.climb-page :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
+
+.cp-grid { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); gap: clamp(1rem, 2vw, 1.6rem); }
+@media (max-width: 1180px) { .cp-grid { grid-template-columns: 1fr; } }
+.cp-card { background: var(--surface); border-radius: 18px; padding: clamp(1.1rem, 2.4vw, 1.8rem); position: relative; overflow: clip; }
+
+/* hero card */
+.cp-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; align-items: center; min-height: 26rem; }
+.cp-stage { position: relative; aspect-ratio: 200 / 260; max-height: 24rem; justify-self: center; width: 100%; }
+.cp-stage > .climb-hero { position: relative; z-index: 1; width: 100%; height: 100%; overflow: visible; }
+.cp-lot { position: absolute; inset: 0; pointer-events: none; }
+.cp-lot-in, .cp-lot-in svg { width: 100% !important; height: 100% !important; display: block; }
+.cp-embers { z-index: 0; transition: opacity .8s; }
+.cp-rankup { z-index: 2; }
+.cp-pop { animation: climb-pop 500ms ease-out; }
+p.cp-rank { font-size: .9rem; font-weight: 700; line-height: 1; color: var(--accent); }
+.cp-hero h2 { font-size: clamp(2rem, 1.4rem + 2vw, 3rem); margin: .5rem 0 .6rem; }
+.cp-line { color: var(--ink-2); max-width: 32ch; }
+.cp-xp { margin-top: 1.4rem; }
+.cp-bar { height: 12px; border-radius: 999px; background: var(--faint); overflow: clip; }
+.cp-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--acc2), var(--accent)); transition: width .6s var(--ease-out); }
+.cp-xp p { margin-top: .55rem; font-size: .9rem; color: var(--ink-2); }
+.cp-ranks { display: flex; gap: .5rem; margin: 1.4rem 0 0; padding: 0; list-style: none; }
+.cp-ranks li { flex: 1; text-align: center; font-size: .75rem; font-weight: 700; padding: .5rem .2rem; border-radius: 10px; background: var(--faint); color: var(--mute); }
+.cp-ranks li.got { background: var(--panel2); color: var(--ink); box-shadow: inset 0 0 0 2px var(--acc2); }
+.cp-ranks li.now { background: var(--accent); color: var(--on-accent); box-shadow: none; }
+.cp-levelup { position: absolute; top: 1rem; left: 50%; transform: translate(-50%, -10px); background: var(--gold); color: #16120F; font-weight: 700; border-radius: 999px; padding: .45rem .9rem; opacity: 0; transition: opacity .3s, transform .4s; white-space: nowrap; z-index: 3; pointer-events: none; }
+.cp-levelup.show { opacity: 1; transform: translate(-50%, 0); }
+@media (max-width: 560px) { .cp-hero { grid-template-columns: 1fr; } .cp-stage { max-height: 18rem; } .cp-ranks li { font-size: .66rem; } }
+
+/* arcs card */
+.cp-arcs h2 { font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.2rem); }
+.cp-arcs-sub { color: var(--ink-2); margin-top: .5rem !important; }
+.cp-track { position: relative; margin-top: 1.6rem; height: 340px; }
+.cp-track > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.cp-range-far { fill: var(--cp-far); }
+.cp-snowcap { fill: var(--cp-snow); opacity: .9; }
+.cp-ridge { fill: none; stroke: var(--cp-ridge); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.cp-ridge.up { stroke: var(--accent); }
+.cp-walkrect { transition: width .5s var(--ease-out); }
+.cp-ms-list { list-style: none; margin: 0; padding: 0; }
+.cp-ms { position: absolute; transform: translate(-50%, -100%); display: grid; justify-items: center; width: 6.6rem; text-align: center; padding-bottom: 18px; }
+.cp-ms b { font-size: .82rem; line-height: 1.2; white-space: nowrap; }
+.cp-ms small { font-size: .72rem; line-height: 1.3; color: var(--ink-2); }
+.cp-ms i { position: absolute; bottom: -8px; left: 50%; margin-left: -8px; width: 16px; height: 16px; border-radius: 50%; background: var(--surface); border: 3px solid var(--cp-ridge); }
+.cp-ms::after { content: ""; position: absolute; bottom: 8px; left: 50%; width: 1px; height: 10px; background: var(--cp-ridge); }
+.cp-ms.end { transform: translate(-82%, -100%); text-align: right; justify-items: end; }
+.cp-ms.end i, .cp-ms.end::after { left: 82%; }
+.cp-ms.in { transform: translate(-50%, 0); padding: 18px 0 0; }
+.cp-ms.in i { bottom: auto; top: -8px; }
+.cp-ms.in::after { bottom: auto; top: 8px; }
+.cp-ms.done i { background: var(--accent); border-color: var(--accent); }
+.cp-ms.done::after { background: var(--accent); }
+.cp-ms.done b { color: var(--accent); }
+.cp-you { position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 6px rgba(255, 143, 94, .25), 0 0 18px rgba(255, 143, 94, .6); z-index: 2; transition: left .5s var(--ease-out), top .5s var(--ease-out); }
+@media (max-width: 640px) {
+  .cp-track { height: auto; margin-top: 1.2rem; }
+  .cp-track > svg, .cp-you { display: none; }
+  .cp-ms { position: static; transform: none !important; width: auto; display: flex; align-items: center; gap: .7rem; text-align: left; margin: .55rem 0; padding: 0 !important; }
+  .cp-ms i { position: static; margin: 0; flex: none; order: -1; }
+  .cp-ms::after { display: none; }
+  .cp-ms small { font-size: .85rem; }
+}
+.cp-now { margin-top: 1rem; background: var(--panel2); border-radius: 14px; padding: 1.1rem 1.2rem; }
+.cp-now h3 { font-size: 1.35rem; }
+.cp-now p { margin-top: .45rem; color: var(--ink-2); }
+.cp-now strong { color: var(--ink); }
+.cp-chamber { margin-top: .9rem !important; font-size: .88rem; color: var(--ink-2); border-left: 3px solid var(--gold); padding-left: .8rem; }
+
+/* habit mountains */
+.cp-mts-h { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: .6rem 2rem; margin: 1rem 0; }
+.cp-mts-h h2 { font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.2rem); }
+.cp-mts-h p, .cp-empty { color: var(--ink-2); max-width: 46ch; }
+.cp-mts { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: clamp(1rem, 2vw, 1.4rem); }
+.cp-mt { padding: 1.1rem 1.1rem 1.2rem; }
+.cp-mt header { display: flex; justify-content: space-between; align-items: baseline; gap: .6rem; }
+.cp-mt h3 { font-size: 1.25rem; }
+.cp-goal { font-size: .85rem; color: var(--ink-2); }
+.cp-mtbox { position: relative; margin-top: .6rem; }
+.cp-mtbox > svg { width: 100%; height: auto; display: block; }
+.cp-star { fill: var(--cp-star); opacity: .5; }
+.cp-mtn { fill: var(--cp-mtn); } .cp-mtn2 { fill: var(--cp-mtn2); } .cp-snow { fill: var(--cp-snow); opacity: .9; }
+.cp-trail { fill: none; stroke: var(--cp-trail); stroke-width: 2.5; stroke-dasharray: 3 6; stroke-linecap: round; }
+.cp-walked { fill: none; stroke: var(--accent); stroke-width: 3.5; stroke-linecap: round; }
+.cp-camp { fill: var(--surface); stroke: var(--mute); stroke-width: 2; transition: fill .3s, stroke .3s; }
+.cp-camp.on { fill: var(--accent); stroke: var(--accent); }
+.cp-walker, .cp-flag { position: absolute; width: 16%; aspect-ratio: 1; pointer-events: none; transform: translate(-50%, -88%); transition: left .5s var(--ease-out), top .5s var(--ease-out); }
+.cp-walker.flip > * { transform: scaleX(-1); }
+.cp-flag { width: 18%; transform: translate(-50%, -92%); }
+.cp-stat { display: flex; justify-content: space-between; align-items: baseline; gap: .6rem; margin-top: .6rem !important; font-size: .9rem; }
+.cp-stat b { font: 700 1.35rem/1.1 var(--font-display); white-space: nowrap; }
+.cp-stat span { color: var(--ink-2); text-align: right; }
+.cp-fine { margin-top: 1rem !important; font-size: .8rem; color: var(--mute); max-width: 80ch; line-height: 1.55; }
+
+/* mountain card as one link: the heading's link stretches over the card, summit included */
+.cp-mt { transition: box-shadow .2s, transform .2s var(--ease-out); }
+.cp-mt-link { color: inherit; text-decoration: none; }
+.cp-mt-link::after { content: ""; position: absolute; inset: 0; border-radius: 18px; z-index: 3; }
+.cp-mt:hover { box-shadow: inset 0 0 0 2px var(--accent); }
+.cp-mt:has(.cp-mt-link:focus-visible) { box-shadow: 0 0 0 3px var(--accent); }
+.climb-page .cp-mt-link:focus-visible { outline: none; }
+.cp-mt .cp-summit { transition: fill .2s; }
+.cp-mt:hover .cp-summit { fill: var(--accent); opacity: 1; }
+.cp-mt:active { transform: scale(.99); }
+.cp-open { display: flex; align-items: center; gap: .35rem; margin-top: .7rem !important; font-size: .85rem; font-weight: 700; color: var(--accent); }
+.cp-mt:hover .cp-open svg { transform: translateX(3px); }
+.cp-open svg { transition: transform .2s var(--ease-out); }
+.cp-camp-label { font: 700 8.5px var(--font-sans); fill: var(--ink-2); paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; }
+.cp-j-mt .cp-walker { width: 9%; }
+@media (max-width: 640px) { .cp-camp-label { display: none; } .cp-j-stats b { font-size: 2rem; } }
+.cp-j-mt .cp-flag { width: 10%; }
+.cp-j-cta { background: var(--accent); color: var(--on-accent); border: 0; border-radius: 12px; padding: 0 1.1rem; min-height: 2.75rem; font-weight: 700; cursor: pointer; }
+.cp-j-cta:hover { filter: brightness(1.05); }
+.cp-j-cta:active { transform: scale(.97); }
+
+/* habit journey (/climb/<id>) */
+.cp-j-back { align-self: flex-start; display: inline-flex; align-items: center; gap: .4rem; min-height: 2.75rem; padding: 0 .9rem 0 .6rem; margin-left: -.6rem; border-radius: 12px; color: var(--ink-2); font-weight: 700; text-decoration: none; }
+.cp-j-back:hover { color: var(--ink); background: var(--rule); }
+.climb-page h1[tabindex="-1"]:focus { outline: none; }
+.cp-j-eyebrow { display: flex; align-items: center; gap: .3rem; margin-bottom: .6rem !important; font-size: .82rem; font-weight: 700; color: var(--ink-2); letter-spacing: .02em; }
+.cp-j-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(1rem, 2vw, 1.6rem); }
+@media (max-width: 1100px) { .cp-j-grid { grid-template-columns: 1fr; } }
+.cp-j-mt h2 { font-size: clamp(1.8rem, 1.3rem + 1.6vw, 2.6rem); margin-top: .8rem; }
+.cp-j-mt .cp-mtbox { max-width: 40rem; margin-inline: auto; }
+.cp-j-h { font-size: clamp(1.4rem, 1.1rem + 1vw, 1.8rem); }
+.cp-j-camps { list-style: none; margin: 1.1rem 0 0; padding: 0; display: grid; gap: .3rem; }
+.cp-j-camps li { position: relative; display: flex; gap: .9rem; padding: .6rem 0 .6rem; }
+.cp-j-camps li:not(:last-child)::before { content: ""; position: absolute; left: 8px; top: 2.1rem; bottom: -.6rem; border-left: 2px dashed var(--cp-trail); }
+.cp-j-camps li.on:not(:last-child)::before { border-left-style: solid; border-color: var(--accent); }
+.cp-j-camps i { flex: none; width: 18px; height: 18px; margin-top: .15rem; border-radius: 50%; background: var(--surface); border: 3px solid var(--mute); }
+.cp-j-camps li.on i { background: var(--accent); border-color: var(--accent); }
+.cp-j-camps li.next i { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+.cp-j-camps b { font-size: 1rem; }
+.cp-j-state { margin-left: .6rem; font-size: .8rem; font-weight: 700; color: var(--ink-2); }
+.cp-j-camps li.on .cp-j-state { color: var(--success); }
+.cp-j-camps li.next .cp-j-state { color: var(--accent); }
+.cp-j-camps p { margin-top: .2rem !important; font-size: .9rem; color: var(--ink-2); }
+.cp-j-stats { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: clamp(.8rem, 2vw, 1.4rem); }
+.cp-j-stats li { background: var(--surface); border-radius: 18px; padding: 1.1rem 1.2rem; display: grid; gap: .3rem; }
+.cp-j-stats b { font: 600 2.5rem/1.1 var(--font-display); }
+.cp-j-stats small { font-size: 1.2rem; color: var(--ink-2); }
+.cp-j-stats span { font-size: .9rem; color: var(--ink-2); }
+.cp-j-trail-h { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .4rem 2rem; }
+.cp-j-trail-h p { color: var(--ink-2); }
+.cp-j-days { list-style: none; margin: 1.2rem 0 0; padding: 0 0 1.4rem; display: flex; flex-wrap: wrap; gap: 1.6rem .45rem; }
+.cp-j-days li { position: relative; display: grid; justify-items: center; }
+.cp-j-days li.today > span { box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--accent); }
+.cp-j-days small { position: absolute; top: 100%; margin-top: .3rem; font-size: .7rem; font-weight: 700; color: var(--ink-2); white-space: nowrap; }
+.cp-j-legend { list-style: none; margin: .6rem 0 0; padding: .9rem 0 0; border-top: 1px solid var(--rule); display: flex; flex-wrap: wrap; gap: .5rem 1.2rem; font-size: .82rem; color: var(--ink-2); }
+.cp-j-legend li { display: inline-flex; align-items: center; gap: .45rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cp-pop, .cp-levelup, .cp-fill, .cp-you, .cp-walkrect, .cp-walker, .cp-flag, .cp-embers, .cp-mt, .cp-open svg { animation: none; transition: none; }
+  .cp-mt:active { transform: none; }
+}

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import HabitCard from '../home/HabitCard.jsx'
-import { targetFor } from '../../data/seedHabits.js'
+import { targetFor, targetNumber } from '../../data/seedHabits.js'
 import { prefersReducedMotion } from '../../lib/motion.js'
 
 const categories = ['Mind', 'Body', 'Home', 'People']
@@ -88,7 +88,7 @@ const modeLabels = [
 ]
 
 /** Add habit modal (native <dialog>: focus trap, inert page, Esc, focus return). Mount it when opening, unmount in onClose. */
-const AddHabitDialog = ({ onAdd, onClose }) => {
+const AddHabitDialog = ({ onAdd, onClose, onAddTask }) => {
   const ref = useRef(null)
   const nameRef = useRef(null)
   const [form, setForm] = useState({ name: '', cat: '', std: '', ch: '', su: '' })
@@ -158,7 +158,7 @@ const AddHabitDialog = ({ onAdd, onClose }) => {
       aria-labelledby="add-habit-title"
       onClose={handleClose}
       onClick={(e) => e.target === ref.current && ref.current.close()}
-      className="fixed inset-0 m-auto max-h-[calc(100dvh-64px)] w-[920px] max-w-[calc(100%-64px)] overflow-y-auto rounded-3xl border border-rule bg-surface p-0 text-ink shadow-[0_28px_72px_-28px_rgba(0,0,0,.55)] backdrop:bg-black/50 open:animate-add-in backdrop:animate-scrim-in motion-reduce:open:animate-scrim-in"
+      className="fixed inset-0 m-auto max-h-[calc(100dvh-24px)] w-[920px] max-w-[calc(100%-24px)] overflow-y-auto rounded-3xl sm:max-h-[calc(100dvh-64px)] sm:max-w-[calc(100%-64px)] border border-rule bg-surface p-0 text-ink shadow-[0_28px_72px_-28px_rgba(0,0,0,.55)] backdrop:bg-black/50 open:animate-add-in backdrop:animate-scrim-in motion-reduce:open:animate-scrim-in"
     >
       <form onSubmit={submit} noValidate className="flex flex-col">
         <div className="flex items-start justify-between gap-4 px-8 pb-2 pt-6">
@@ -241,12 +241,14 @@ const AddHabitDialog = ({ onAdd, onClose }) => {
                 </button>
               ))}
             </div>
-            <div inert aria-hidden="true" className={form.name.trim() ? '' : '[&_.text-xl]:text-ink-2'}>
+            <div inert aria-hidden="true">
               <HabitCard
+                interactive={false}
                 name={preview.name}
+                nameClass={form.name.trim() ? '' : 'text-ink-2'}
                 target={targetFor(preview)}
-                baseTarget={previewMode === 'challenge' ? preview.ch : preview.std}
-                showupTarget={preview.su}
+                baseNumber={targetNumber(previewMode === 'challenge' ? preview.ch : preview.std)}
+                showupNumber={targetNumber(preview.su)}
                 mode={previewMode}
                 streak={0}
               />
@@ -258,7 +260,18 @@ const AddHabitDialog = ({ onAdd, onClose }) => {
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-rule bg-paper px-8 py-4">
-          <span className="text-[13px] text-ink-2">Esc to close · Enter to save</span>
+          <span className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-ink-2">
+            Esc to close · Enter to save
+            {onAddTask && (
+              <button
+                type="button"
+                onClick={onAddTask}
+                className="inline-flex min-h-11 cursor-pointer items-center rounded-xl px-2 text-[13px] font-bold text-ink-2 underline underline-offset-4 hover:bg-rule hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
+              >
+                Add a one-off task instead
+              </button>
+            )}
+          </span>
           <div className="flex gap-2">
             <button
               type="button"

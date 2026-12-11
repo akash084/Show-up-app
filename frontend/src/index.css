@@ -21,6 +21,13 @@
     to { opacity: 1; }
   }
 
+  /* Command menu (DESIGN.md 16): drops 8px and scales up from .985. */
+  --animate-k-in: k-in 200ms var(--ease-out);
+  @keyframes k-in {
+    from { opacity: 0; transform: translateY(-8px) scale(.985); }
+    to { opacity: 1; transform: none; }
+  }
+
   /* Check-off pulse (Today cards, Week cells). */
   --animate-pulse-once: pulse-once 280ms var(--ease-out);
   @keyframes pulse-once {
@@ -29,7 +36,15 @@
     100% { transform: scale(1); }
   }
 
-  /* A new note arrives: fade + rise 6px (DESIGN.md 6). */
+  /* A timer finishes: 360ms pop on the tick circle (DESIGN.md 14). */
+  --animate-ring-pop: ring-pop 360ms var(--ease-out);
+  @keyframes ring-pop {
+    0% { transform: scale(1); }
+    40% { transform: scale(1.18); }
+    100% { transform: scale(1); }
+  }
+
+  /* A new note arrives: fade + rise 6px (DESIGN.md 6). Also the timer pill and toasts entering. */
   --animate-note-in: note-in 220ms var(--ease-out);
   @keyframes note-in {
     from { opacity: 0; transform: translateY(6px); }
@@ -79,4 +94,52 @@
     transparent 92%
   );
   padding: 0 2px;
+}
+
+/* ---- App shell sizing (all app pages) ----
+   Side padding steps up with the screen: 20px on phones, 32px from 640px, 48px from 1024px. Page content is capped
+   at 1280px and centred on wide screens; the sticky top bar still spans the main area but lines its contents up
+   with that column. Below 700px the nav is a bottom tab bar (Sidebar.jsx), so main leaves room for it. */
+.app-main {
+  --gutter: 1.25rem;
+  padding-inline: var(--gutter);
+  padding-bottom: calc(96px + env(safe-area-inset-bottom));
+}
+@media (width >= 640px) { .app-main { --gutter: 2rem; } }
+@media (width >= 700px) { .app-main { padding-bottom: 72px; } }
+@media (width >= 1024px) { .app-main { --gutter: 3rem; } }
+.app-main > :not(.app-topbar) { width: 100%; max-width: 1280px; margin-inline: auto; }
+.app-topbar {
+  margin-inline: calc(-1 * var(--gutter));
+  /* % padding is of main's content box (100% = main - 2 gutters), hence the extra gutter. */
+  padding-inline: max(var(--gutter), calc(50% - 640px + var(--gutter)));
+}
+
+/* ---- Habits table, narrow (HabitsTable.jsx) ----
+   Under 760px of table width each row is a stacked card: name and actions, then level and streak, then the
+   three targets with their own labels. The header row stays for screen readers. */
+@container (width < 760px) {
+  .habits-table .ht-head {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+  .habits-table .ht-row {
+    min-width: 0;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-areas: "name name actions" "meta meta meta" "std ch su";
+    column-gap: .75rem; row-gap: .5rem;
+    padding: .9rem .75rem 1rem 1rem;
+  }
+  .habits-table .ht-name { grid-area: name; padding-block: 0; }
+  .habits-table .ht-actions { grid-area: actions; align-self: start; margin-top: -.4rem; }
+  .habits-table .ht-level { grid-area: meta; }
+  .habits-table .ht-streak { grid-area: meta; justify-self: end; }
+  .habits-table .ht-std { grid-area: std; }
+  .habits-table .ht-ch { grid-area: ch; }
+  .habits-table .ht-su { grid-area: su; }
+  .habits-table :is(.ht-std, .ht-ch, .ht-su) { padding: .5rem .6rem; border-radius: 10px; background: var(--bg); }
+  .habits-table :is(.ht-std, .ht-ch, .ht-su)::before {
+    content: attr(data-label) / "";
+    display: block; margin-bottom: 2px;
+    font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2);
+  }
 }

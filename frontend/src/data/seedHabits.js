@@ -12,3 +12,21 @@ export const seedHabits = [
 
 /** The target text a habit shows for its current level. */
 export const targetFor = (h) => ({ standard: h.std, challenge: h.ch, showup: h.su })[h.level]
+
+/** The leading number of a target ("10 pages" -> 10), or null when there isn't one. Cards show this alone. */
+export const targetNumber = (text = '') => {
+  const m = String(text).match(/\d+(?:\.\d+)?/)
+  return m ? Number(m[0]) : null
+}
+
+const MINUTES = /^\s*(\d+(?:\.\d+)?)\s*(m|min|mins|minute|minutes)\b/i
+
+/**
+ * Minutes a habit's timer runs for at its current level: the target itself when it is in minutes
+ * (Stretch 15, Walk 20), otherwise 2 in Show Up Mode (about two minutes), otherwise 0 (no timer).
+ */
+export const timerMinutesFor = (h) => {
+  const m = String(targetFor(h) ?? '').match(MINUTES)
+  if (m) return Number(m[1])
+  return h.level === 'showup' ? 2 : 0
+}

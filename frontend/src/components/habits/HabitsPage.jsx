@@ -44,7 +44,7 @@ const HabitsPage = ({ habits, setHabits, onAdd, onNotify }) => {
   }
 
   return (
-    <main className="flex min-w-0 flex-[999_1_560px] flex-col gap-7 px-12 pb-16 pt-10">
+    <>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex flex-col gap-1.5">
           <span className="text-xs font-bold uppercase tracking-[0.1em] text-ink-2">Manage</span>
@@ -86,7 +86,7 @@ const HabitsPage = ({ habits, setHabits, onAdd, onNotify }) => {
       </div>
 
       <EditHabitDrawer habit={editing} onSave={save} onDelete={remove} onClose={() => setEditingId(null)} />
-    </main>
+    </>
   )
 }
 

@@ -1,6 +1,7 @@
 import { motion } from 'motion/react'
 import Logo from '../ui/Logo.jsx'
 import ThemeSwitch from '../ui/ThemeSwitch.jsx'
+import Tooltip from '../ui/Tooltip.jsx'
 import { spring } from '../../lib/motion.js'
 
 const icons = {
@@ -12,6 +13,7 @@ const icons = {
   ),
   Week: <path d="M5 20V12M10 20V6M15 20v-9M20 20V9" />,
   Habits: <path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" />,
+  Climb: <path d="M3 20l6.5-11 4 6.5 2.5-4L21 20zM9.5 9V4l4 1.5-4 1.5" />,
   sun: (
     <>
       <circle cx="12" cy="12" r="4" />
@@ -20,9 +22,10 @@ const icons = {
   ),
   moon: <path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z" />,
   chevrons: <path d="M11 17l-5-5 5-5M18 17l-5-5 5-5" />,
+  sunset: <path d="M4 18h16M7 14a5 5 0 0 1 10 0M12 5v3M5.6 8.6l1.4 1.4M18.4 8.6L17 10M8 21h8" />,
 }
 
-const labels = ['Today', 'Week', 'Habits']
+const labels = ['Today', 'Week', 'Habits', 'Climb']
 
 const Icon = ({ children }) => (
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="relative shrink-0">
@@ -32,7 +35,11 @@ const Icon = ({ children }) => (
 
 // Shared look for nav items and the rail buttons. In the rail they become 44 x 44 icon buttons.
 const itemClass =
-  'group relative min-h-11 cursor-pointer items-center gap-2 rounded-xl px-3.5 text-[15px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-surface rail:w-11 rail:justify-center rail:gap-0 rail:px-0'
+  'group relative min-h-11 cursor-pointer items-center gap-2 rounded-xl px-3.5 text-[15px] font-bold max-[699px]:min-h-[52px] max-[699px]:flex-col max-[699px]:justify-center max-[699px]:gap-0.5 max-[699px]:px-1 max-[699px]:text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-surface rail:w-11 rail:justify-center rail:gap-0 rail:px-0'
+
+// Icon-only buttons (collapse toggle, warmth switch, rail theme toggle): always 44 x 44, label in a tooltip.
+const iconClass =
+  'group relative size-11 shrink-0 cursor-pointer items-center justify-center self-start rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-surface'
 
 /** Text label that fades and shrinks away in the rail (it stays in the accessible name). */
 const Label = ({ children }) => (
@@ -41,14 +48,13 @@ const Label = ({ children }) => (
   </span>
 )
 
-/** Rail-only tooltip, shown on hover and keyboard focus. Decorative: the button keeps its own name. */
-const Tip = ({ children }) => (
-  <span
-    aria-hidden="true"
-    className="pointer-events-none absolute left-[calc(100%+14px)] top-1/2 z-10 hidden -translate-y-1/2 whitespace-nowrap rounded-lg bg-ink px-2.5 py-1.5 text-[13px] font-bold leading-[18px] text-paper rail:group-hover:block rail:group-focus-visible:block"
+/** Tooltip to the right on hover and keyboard focus. Nav items need it only in the rail; icon-only buttons always. */
+const Tip = ({ children, always = false }) => (
+  <Tooltip
+    className={always ? 'group-hover:block group-focus-visible:block' : 'rail:group-hover:block rail:group-focus-visible:block'}
   >
     {children}
-  </span>
+  </Tooltip>
 )
 
 /**
@@ -91,7 +97,11 @@ const Sidebar = ({
         </a>
       </div>
 
-      <nav aria-label="Main" className="flex flex-wrap gap-1 min-[840px]:flex-col">
+      {/* Below 700px the nav is a bottom tab bar; from 700px it sits in the header, and from 840px in the sidebar. */}
+      <nav
+        aria-label="Main"
+        className="flex flex-wrap gap-1 max-[699px]:fixed max-[699px]:inset-x-0 max-[699px]:bottom-0 max-[699px]:z-30 max-[699px]:grid max-[699px]:grid-cols-4 max-[699px]:border-t max-[699px]:border-rule max-[699px]:bg-surface max-[699px]:px-2 max-[699px]:pb-[max(6px,env(safe-area-inset-bottom))] max-[699px]:pt-1.5 min-[840px]:flex-col"
+      >
         {labels.map((label) => {
           const active = label === current
           return (
@@ -125,19 +135,18 @@ const Sidebar = ({
           onClick={onToggleCollapsed}
           aria-expanded={!collapsed}
           aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          className={`${itemClass} hidden text-ink-2 hover:bg-rule hover:text-ink min-[840px]:inline-flex`}
+          className={`${iconClass} hidden text-ink-2 hover:bg-rule hover:text-ink min-[840px]:inline-flex`}
         >
           <span className="grid place-items-center transition-transform duration-240 ease-in-out rail:rotate-180">
             <Icon>{icons.chevrons}</Icon>
           </span>
-          <Label>Collapse sidebar</Label>
-          <Tip>{collapsed ? 'Expand sidebar' : 'Collapse sidebar'}</Tip>
+          <Tip always>{collapsed ? 'Expand sidebar' : 'Collapse sidebar'}</Tip>
         </button>
 
         <span className="hidden px-2 text-xs font-bold uppercase tracking-[0.1em] text-ink-2 min-[840px]:block rail:hidden">
           Appearance
         </span>
-        <div className="rail:hidden">
+        <div className="hidden min-[840px]:block rail:hidden">
           <ThemeSwitch value={theme} onChange={onThemeChange} />
         </div>
         {onTimeTintChange && (
@@ -145,27 +154,29 @@ const Sidebar = ({
             type="button"
             role="switch"
             aria-checked={timeTint}
+            aria-label="Warm with time of day"
             onClick={() => onTimeTintChange(!timeTint)}
-            className="hidden min-h-11 cursor-pointer items-center justify-between gap-3 rounded-xl px-2 text-left text-[13px] font-bold text-ink-2 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-surface min-[840px]:flex rail:hidden"
+            className={`${iconClass} hidden min-[840px]:inline-flex ${timeTint ? 'bg-accent-soft text-accent-ink' : 'text-ink-2 hover:bg-rule hover:text-ink'}`}
           >
-            Warm with time of day
-            <span className={`relative h-6 w-10 shrink-0 rounded-full transition-colors duration-200 ${timeTint ? 'bg-accent' : 'bg-rule'}`}>
-              <span className={`absolute left-0.5 top-0.5 size-5 rounded-full bg-surface shadow-card transition-transform duration-200 ease-[var(--spring)] ${timeTint ? 'translate-x-4' : ''}`} />
-            </span>
+            <Icon>{icons.sunset}</Icon>
+            <Tip always>Warm with time of day</Tip>
           </button>
         )}
         <button
           type="button"
           onClick={() => onThemeChange(nextTheme)}
           aria-label={`Switch to ${nextTheme}`}
-          className={`${itemClass} hidden text-ink-2 hover:bg-rule hover:text-ink rail:inline-flex`}
+          className={`${iconClass} inline-flex text-ink-2 hover:bg-rule hover:text-ink min-[840px]:hidden rail:inline-flex`}
         >
           <Icon>{theme === 'dark' ? icons.sun : icons.moon}</Icon>
-          <Tip>Switch to {nextTheme}</Tip>
+          <Tip always>Switch to {nextTheme}</Tip>
         </button>
 
         <p className="m-0 hidden border-t border-rule px-2 pt-2 text-xs leading-[17px] text-ink-2 min-[840px]:block rail:hidden">
-          Saved in this browser only. No account.
+          Saved in this browser only. No account.{' '}
+          <a href="/" className="font-bold text-ink-2 underline underline-offset-2 hover:text-ink focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink">
+            About Show Up
+          </a>
         </p>
       </div>
     </aside>

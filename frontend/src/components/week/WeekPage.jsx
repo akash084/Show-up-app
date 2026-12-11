@@ -25,11 +25,11 @@ const Chevron = ({ d }) => (
 
 /** Summary tile; the number counts up from 0 once per visit (motion 09). */
 const Stat = ({ value, caption }) => (
-  <div className="flex flex-col gap-0.5 rounded-[18px] border border-rule bg-surface px-[22px] py-[18px] shadow-card">
-    <span className="font-display text-[40px] font-medium leading-[46px] tracking-[-0.02em] tabular-nums">
+  <div className="flex min-w-0 flex-col gap-0.5 rounded-[18px] border border-rule bg-surface px-3.5 py-3.5 shadow-card sm:px-[22px] sm:py-[18px]">
+    <span className="font-display text-[32px] font-medium leading-[38px] sm:text-[40px] sm:leading-[46px] tracking-[-0.02em] tabular-nums">
       <CountUp value={value} />
     </span>
-    <span className="text-sm leading-5 text-ink-2">{caption}</span>
+    <span className="text-[13px] leading-[18px] text-ink-2 sm:text-sm sm:leading-5">{caption}</span>
   </div>
 )
 
@@ -123,7 +123,7 @@ const WeekPage = ({ habits: all, onToggle }) => {
   }
 
   return (
-    <main className="flex min-w-0 flex-[999_1_560px] flex-col gap-7 px-12 pb-16 pt-10">
+    <>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex flex-col gap-1.5">
           <span className="text-xs font-bold uppercase tracking-[0.1em] text-ink-2">Review</span>
@@ -150,7 +150,7 @@ const WeekPage = ({ habits: all, onToggle }) => {
         </div>
       </div>
 
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-4">
+      <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
         <Stat value={sumDone} caption={`of ${possible} check-ins${current ? ' so far' : ''}`} />
         <Stat value={fullDays} caption={fullDays === 1 ? 'day with everything done' : 'days with everything done'} />
         <Stat
@@ -201,7 +201,7 @@ const WeekPage = ({ habits: all, onToggle }) => {
       <p className="m-0 max-w-[560px] text-[13px] leading-[19px] text-ink-2">
         Paused habits are not shown. A missed day is just information: after 2 in a row, the habit offers its Show Up Mode target.
       </p>
-    </main>
+    </>
   )
 }
 

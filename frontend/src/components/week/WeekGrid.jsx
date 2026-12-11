@@ -1,11 +1,12 @@
 import ModeBadge from '../ui/ModeBadge.jsx'
 import { DAY_LONG, DAY_SHORT, isDone } from '../../data/week.js'
 
-// Shared grid so header, rows and footer line up. Density follows the card's own width
-// (container query at 1000px), so collapsing the sidebar switches it to the comfortable layout.
-// Below ~640px it scrolls sideways.
+// Shared grid so header, rows and footer line up. Density follows the card's own width (container queries):
+// phone (under 600px: narrow day columns, smaller circles, no level badges, so the whole week fits on a 360px
+// screen), standard, and comfortable from 1000px (collapsing the sidebar switches to it). Below ~280px it scrolls.
 const grid =
-  'grid min-w-[640px] grid-cols-[minmax(140px,1.5fr)_repeat(7,minmax(0,1fr))_56px] items-center gap-x-1 pl-5 pr-3 @min-[1000px]:grid-cols-[minmax(200px,1.6fr)_repeat(7,minmax(0,1fr))_80px] @min-[1000px]:gap-x-2 @min-[1000px]:pl-7 @min-[1000px]:pr-5'
+  'grid min-w-[280px] grid-cols-[minmax(64px,1fr)_repeat(7,minmax(26px,34px))_30px] items-center pl-3 pr-2 @min-[600px]:grid-cols-[minmax(140px,1.5fr)_repeat(7,minmax(0,1fr))_56px] @min-[600px]:gap-x-1 @min-[600px]:pl-5 @min-[600px]:pr-3 @min-[1000px]:grid-cols-[minmax(200px,1.6fr)_repeat(7,minmax(0,1fr))_80px] @min-[1000px]:gap-x-2 @min-[1000px]:pl-7 @min-[1000px]:pr-5'
+const cellCircle = 'size-[26px] @min-[600px]:size-[34px] @min-[1000px]:size-[42px]'
 
 const eyebrow = 'text-xs font-bold uppercase tracking-[0.1em] text-ink-2'
 
@@ -74,10 +75,10 @@ const WeekGrid = ({ days, todayIndex, rows, totals, range, pulseId, onToggle, po
   const sumDone = rows.reduce((a, r) => a + r.done, 0)
 
   return (
-    <div className="@container overflow-x-auto rounded-[18px] border border-rule bg-surface shadow-card">
+    <div className="@container relative overflow-x-auto rounded-[18px] border border-rule bg-surface shadow-card">
       <div role="table" aria-label={`Habits by day, ${range}`}>
         <div role="row" className={`${grid} min-h-[72px] border-b border-rule @min-[1000px]:min-h-[84px]`}>
-          <span role="columnheader" className={eyebrow}>
+          <span role="columnheader" className={`${eyebrow} @max-[599px]:text-[10px] @max-[599px]:tracking-normal`}>
             Habit
           </span>
           {days.map((d, i) => {
@@ -90,13 +91,13 @@ const WeekGrid = ({ days, todayIndex, rows, totals, range, pulseId, onToggle, po
                 className="flex flex-col items-center gap-1"
               >
                 <span
-                  className={`text-[11px] font-bold uppercase tracking-[0.08em] @min-[1000px]:text-xs ${today ? 'text-accent-ink' : 'text-ink-2'}`}
+                  className={`text-[10px] font-bold uppercase tracking-[0.04em] @min-[600px]:text-[11px] @min-[600px]:tracking-[0.08em] @min-[1000px]:text-xs ${today ? 'text-accent-ink' : 'text-ink-2'}`}
                 >
                   <span aria-hidden="true">{DAY_SHORT[i]}</span>
                   <span className="sr-only">{DAY_LONG[i]}</span>
                 </span>
                 <span
-                  className={`grid h-8 min-w-8 place-items-center rounded-full px-1.5 font-display text-lg font-semibold @min-[1000px]:h-9 @min-[1000px]:min-w-9 @min-[1000px]:text-xl ${
+                  className={`grid h-7 min-w-7 place-items-center rounded-full px-1 font-display text-base font-semibold @min-[600px]:h-8 @min-[600px]:min-w-8 @min-[600px]:px-1.5 @min-[600px]:text-lg @min-[1000px]:h-9 @min-[1000px]:min-w-9 @min-[1000px]:text-xl ${
                     today ? 'bg-accent text-on-accent' : ''
                   }`}
                 >
@@ -105,7 +106,7 @@ const WeekGrid = ({ days, todayIndex, rows, totals, range, pulseId, onToggle, po
               </span>
             )
           })}
-          <span role="columnheader" className={`${eyebrow} text-right`}>
+          <span role="columnheader" className={`${eyebrow} text-right @max-[599px]:text-[10px] @max-[599px]:tracking-normal`}>
             Days
           </span>
         </div>
@@ -117,8 +118,10 @@ const WeekGrid = ({ days, todayIndex, rows, totals, range, pulseId, onToggle, po
             className={`${grid} min-h-16 border-b border-rule transition-colors duration-200 ease-out hover:bg-paper @min-[1000px]:min-h-20`}
           >
             <span role="rowheader" className="flex flex-col gap-0.5 py-2.5">
-              <span className="text-base font-bold leading-5">{h.name}</span>
-              <ModeBadge mode={h.level} />
+              <span className="text-sm font-bold leading-[18px] @min-[600px]:text-base @min-[600px]:leading-5">{h.name}</span>
+              <span className="hidden @min-[600px]:inline-flex">
+                <ModeBadge mode={h.level} />
+              </span>
             </span>
 
             {statuses.map((s, i) => {
@@ -134,15 +137,15 @@ const WeekGrid = ({ days, todayIndex, rows, totals, range, pulseId, onToggle, po
                       aria-pressed={isDone(s)}
                       aria-label={`${label}. Press to change.`}
                       onClick={() => onToggle(h.id)}
-                      className="group grid size-11 cursor-pointer place-items-center rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+                      className="group grid h-11 w-full max-w-11 cursor-pointer place-items-center rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
                     >
                       <span className={`grid place-items-center ${popIn ? 'cell-pop' : ''}`} style={popIn ? pop : undefined}>
-                        <Circle status={s} pulse={pulseId === h.id} className="group-active:scale-[.94]" />
+                        <Circle status={s} size={cellCircle} pulse={pulseId === h.id} className="group-active:scale-[.94]" />
                       </span>
                     </button>
                   ) : s ? (
                     <span className={`grid place-items-center ${popIn ? 'cell-pop' : ''}`} style={popIn ? pop : undefined}>
-                      <Circle status={s} label={label} />
+                      <Circle status={s} size={cellCircle} label={label} />
                     </span>
                   ) : (
                     <span role="img" aria-label={label} />
@@ -151,10 +154,10 @@ const WeekGrid = ({ days, todayIndex, rows, totals, range, pulseId, onToggle, po
               )
             })}
 
-            <span role="cell" className="whitespace-nowrap text-right text-sm text-ink-2">
+            <span role="cell" className="whitespace-nowrap text-right text-xs text-ink-2 @min-[600px]:text-sm">
               {of > 0 ? (
                 <>
-                  <b className="font-display text-lg font-semibold text-ink">{done}</b>/{of}
+                  <b className="font-display text-base font-semibold text-ink @min-[600px]:text-lg">{done}</b>/{of}
                 </>
               ) : (
                 '–'
@@ -164,7 +167,7 @@ const WeekGrid = ({ days, todayIndex, rows, totals, range, pulseId, onToggle, po
         ))}
 
         <div role="row" className={`${grid} min-h-[60px] rounded-b-[17px] bg-paper @min-[1000px]:min-h-[68px]`}>
-          <span role="rowheader" className="text-[13px] font-bold text-ink-2">
+          <span role="rowheader" className="text-xs font-bold leading-4 text-ink-2 @min-[600px]:text-[13px]">
             Done each day
           </span>
           {totals.map((t, i) => {
@@ -179,12 +182,12 @@ const WeekGrid = ({ days, todayIndex, rows, totals, range, pulseId, onToggle, po
                 key={i}
                 role="cell"
                 aria-label={label}
-                className={`flex flex-col items-center justify-center gap-1 text-[13px] font-bold ${full ? 'text-success-ink' : 'text-ink-2'} ${
+                className={`flex flex-col items-center justify-center gap-1 text-[11px] font-bold @min-[600px]:text-[13px] ${full ? 'text-success-ink' : 'text-ink-2'} ${
                   i === todayIndex ? todayCol : ''
                 }`}
               >
                 <span aria-hidden="true">{!t.future && t.tracked > 0 ? `${t.done}/${t.tracked}` : ''}</span>
-                <span aria-hidden="true" className="flex gap-0.5">
+                <span aria-hidden="true" className="hidden gap-0.5 @min-[600px]:flex">
                   {rows.map((_, b) => (
                     <i key={b} className={`h-1 w-2 rounded-xs ${!t.future && b < t.done ? 'bg-success' : 'bg-rule'}`} />
                   ))}
