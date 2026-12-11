@@ -2,6 +2,7 @@ import { motion } from 'motion/react'
 import Logo from '../ui/Logo.jsx'
 import ThemeSwitch from '../ui/ThemeSwitch.jsx'
 import Tooltip from '../ui/Tooltip.jsx'
+import { href } from '../../lib/paths.js'
 import { spring } from '../../lib/motion.js'
 
 const icons = {
@@ -174,7 +175,7 @@ const Sidebar = ({
 
         <p className="m-0 hidden border-t border-rule px-2 pt-2 text-xs leading-[17px] text-ink-2 min-[840px]:block rail:hidden">
           Saved in this browser only. No account.{' '}
-          <a href="/" className="font-bold text-ink-2 underline underline-offset-2 hover:text-ink focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink">
+          <a href={href('/')} className="font-bold text-ink-2 underline underline-offset-2 hover:text-ink focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink">
             About Show Up
           </a>
         </p>

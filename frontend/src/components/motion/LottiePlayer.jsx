@@ -11,13 +11,14 @@
 // Ref handle: play(fromFrame), goTo(frame), item().
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react'
 import { prefersReducedMotion } from '../../lib/motion.js'
+import { asset } from '../../lib/paths.js'
 
 const cache = new Map()
 const loadJson = (name) => {
   if (!cache.has(name)) {
     cache.set(
       name,
-      fetch(`/lottie/${name}.json`).then((r) => {
+      fetch(asset(`lottie/${name}.json`)).then((r) => {
         if (!r.ok) throw new Error(name)
         return r.json()
       }),

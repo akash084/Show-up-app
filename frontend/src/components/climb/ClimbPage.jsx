@@ -8,6 +8,7 @@ import ClimbHero from './ClimbHero.jsx'
 import LottiePlayer from '../motion/LottiePlayer.jsx'
 import MountainScene from './MountainScene.jsx'
 import HabitJourney from './HabitJourney.jsx'
+import { href } from '../../lib/paths.js'
 import { prefersReducedMotion } from '../../lib/motion.js'
 import {
   TIERS, MILESTONES, MAX_DAY, SUMMIT_DAY, EMBER_OPACITY, RIDGE,
@@ -275,7 +276,7 @@ function Mountain({ habit, streak, onOpen }) {
       <header>
         <h3>
           <a
-            href={`/climb/${encodeURIComponent(habit.id)}`}
+            href={href(`/climb/${encodeURIComponent(habit.id)}`)}
             className="cp-mt-link"
             aria-label={`${habit.name}: ${status}. Open its journey`}
             onClick={(e) => {

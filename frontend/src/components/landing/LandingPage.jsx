@@ -13,6 +13,7 @@ import AppDemo from './AppDemo.jsx'
 import ClimbPreview from './ClimbPreview.jsx'
 import CloseSection from './CloseSection.jsx'
 import NarrationButton from './NarrationButton.jsx'
+import { href } from '../../lib/paths.js'
 
 /** Folio top-left: the logo mark (a link home) and the name of the chapter under it, in that ground's colours. */
 function useChapter() {
@@ -117,7 +118,7 @@ export default function LandingPage() {
     <>
       <div className="landing" data-theme="light" ref={root}>
         <ScrollLine />
-        <a href="/" className="folio" data-theme={chapter.tone === 'dusk' ? 'dark' : 'light'} aria-label="Show Up, home">
+        <a href={href('/')} className="folio" data-theme={chapter.tone === 'dusk' ? 'dark' : 'light'} aria-label="Show Up, home">
           <Logo variant="mark" height={30} className="folio-mark" />
           <span aria-hidden="true">{chapter.name}</span>
         </a>

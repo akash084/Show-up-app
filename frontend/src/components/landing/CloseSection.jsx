@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { href } from '../../lib/paths.js'
 
 const NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
 
@@ -39,7 +40,7 @@ export default function CloseSection() {
               {ticked ? 'Day one, done. See you tomorrow.' : 'Tap today to start your streak.'}
             </p>
           </div>
-          <a className="cta cta-paper" href="/today">
+          <a className="cta cta-paper" href={href('/today')}>
             Start with 2 minutes
           </a>
         </div>

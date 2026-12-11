@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import LottiePlayer from '../motion/LottiePlayer.jsx'
+import { href } from '../../lib/paths.js'
 
 // Static stand-in for hero.json (logo mark on its horizon), shown if lottie-web or the JSON fails.
 const HeroFallback = () => (
@@ -40,7 +41,7 @@ export default function HeroSection() {
   // Once the step is taken and the caption is up, carry on into the app.
   const finished = () => {
     setCaption(true)
-    leave.current = setTimeout(() => window.location.assign('/today'), 1600)
+    leave.current = setTimeout(() => window.location.assign(href('/today')), 1600)
   }
 
   return (
@@ -50,7 +51,7 @@ export default function HeroSection() {
           <h1>Two minutes is enough to begin.</h1>
           <p className="body">A habit tracker for the days you don&apos;t feel like it.</p>
           <div className="row">
-            <a className="cta" href="/today" onClick={start}>
+            <a className="cta" href={href('/today')} onClick={start}>
               Start with 2 minutes
             </a>
           </div>

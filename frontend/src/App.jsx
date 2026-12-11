@@ -5,6 +5,7 @@ import { Home, HabitsPage, WeekPage, Sidebar, AddHabitDialog, SplashGate } from 
 import TopBar from "./components/layout/TopBar.jsx"
 import CommandMenu from "./components/layout/CommandMenu.jsx"
 import { buildCommands } from "./lib/commands.js"
+import { href, currentRoute } from "./lib/paths.js"
 import useShortcuts from "./hooks/useShortcuts.js"
 import useTheme from "./hooks/useTheme.js"
 import useSidebar from "./hooks/useSidebar.js"
@@ -23,12 +24,13 @@ const ClimbPage = lazy(() => import("./components/climb/ClimbPage.jsx"))
 // Timer ids: habits are "h:<id>" so they never clash with task ids.
 const timerId = (kind, id) => (kind === "habit" ? `h:${id}` : id)
 
-// App routes (DESIGN.md 19). "/" is the landing page, handled in main.jsx.
+// App routes (DESIGN.md 19), written from the site root; lib/paths.js adds the base on GitHub Pages.
+// "/" is the landing page, handled in Root.jsx.
 const PAGES = { "/today": "Today", "/habits": "Habits", "/week": "Week", "/climb": "Climb" }
 const PATHS = Object.fromEntries(Object.entries(PAGES).map(([path, name]) => [name, path]))
 
 /** The page and, on /climb/<id>, the habit whose journey is open. */
-const readRoute = (path = window.location.pathname) => {
+const readRoute = (path = currentRoute()) => {
   const m = path.match(/^\/climb\/([^/]+)\/?$/)
   if (m) return { page: "Climb", habit: decodeURIComponent(m[1]) }
   return { page: PAGES[path] ?? "Today", habit: null }
@@ -44,7 +46,7 @@ function App() {
   const setPage = useCallback((p) => {
     setRoute({ page: p, habit: null })
     const path = PATHS[p]
-    if (path && window.location.pathname !== path) window.history.pushState(null, "", path)
+    if (path && currentRoute() !== path) window.history.pushState(null, "", href(path))
   }, [])
   useEffect(() => {
     const onPop = () => setRoute(readRoute())
@@ -55,7 +57,7 @@ function App() {
   const openJourney = useCallback((id) => {
     setRoute({ page: "Climb", habit: id })
     const path = id ? `/climb/${encodeURIComponent(id)}` : "/climb"
-    if (window.location.pathname !== path) window.history.pushState(null, "", path)
+    if (currentRoute() !== path) window.history.pushState(null, "", href(path))
   }, [])
   const [habits, setHabits] = useState(seedHabits)
   const list = useTodayList()

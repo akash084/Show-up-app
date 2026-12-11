@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import ClimbHero from '../climb/ClimbHero.jsx'
 import { TIERS, AFFILIATION_NOTE, CAMPS, EMBER_OPACITY, SUMMIT_DAY, tierOf, xpProgress, trailProgress, sliderToDay } from '../../lib/climb.js'
 import { prefersReducedMotion } from '../../lib/motion.js'
+import { href } from '../../lib/paths.js'
 
 // The habit mountain trail, as points. Positions along it are worked out here, so nothing measures the DOM.
 const TRAIL = [[150, 336], [250, 320], [212, 288], [305, 266], [262, 228], [345, 208], [312, 168], [374, 142], [362, 104], [398, 68]]
@@ -195,7 +196,7 @@ export default function ClimbPreview() {
           {AFFILIATION_NOTE}
         </p>
         <p className="climb-link" data-sc-in>
-          <a href="/climb">See your climb</a>
+          <a href={href('/climb')}>See your climb</a>
         </p>
       </div>
     </section>

@@ -5,6 +5,7 @@
 import { useEffect, useRef } from 'react'
 import MountainScene from './MountainScene.jsx'
 import ModeBadge from '../ui/ModeBadge.jsx'
+import { href } from '../../lib/paths.js'
 import { Circle } from '../week/WeekGrid.jsx'
 import { SUMMIT_DAY, CAMPS, plural } from '../../lib/climb.js'
 import { targetFor } from '../../data/seedHabits.js'
@@ -61,7 +62,7 @@ export default function HabitJourney({ habit, onBack, onNavigate }) {
 
   const back = (
     <a
-      href="/climb"
+      href={href('/climb')}
       className="cp-j-back"
       onClick={(e) => {
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return

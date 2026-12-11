@@ -5,6 +5,8 @@
 // Cue: { id: clip name, section: id of the landing <section>, minProgress: --sc-p the pinned scene must reach
 // (null = as soon as the section is on screen), text: caption }
 
+import { asset } from './paths.js'
+
 export const NARRATION = [
   { id: 'n00', section: 'hero', minProgress: null, text: "Welcome. Show Up is a habit tracker for the days you don't feel like it. Press start, and take one small step." },
   { id: 'n01', section: 'plan', minProgress: null, text: 'Every plan starts strong. Motivation is high, the calendar is full. Then day ten arrives, and one bad day breaks the whole thing.' },
@@ -22,7 +24,7 @@ export const NARRATION = [
   { id: 'n13', section: 'start', minProgress: null, text: 'Today is day one. Tick it off. Tomorrow, two minutes again.' },
 ]
 
-export const narrationSrc = (id) => `/narration/${id}.mp3`
+export const narrationSrc = (id) => asset(`narration/${id}.mp3`)
 
 /** Index of the beat the reader is on: the last cue whose section top is above 60% of the viewport
  *  and, for pinned scenes, whose progress has been reached. Progress is worked out here from the layout,
