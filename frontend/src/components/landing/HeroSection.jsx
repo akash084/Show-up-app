@@ -1,6 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import LottiePlayer from '../motion/LottiePlayer.jsx'
-import { href } from '../../lib/paths.js'
 
 // Static stand-in for hero.json (logo mark on its horizon), shown if lottie-web or the JSON fails.
 const HeroFallback = () => (
@@ -19,29 +18,22 @@ const HeroFallback = () => (
 )
 
 /**
- * Chapter 1, "Show Up" (paper, static). "Start with 2 minutes" plays hero.json once (the logo builds, then a
- * figure takes one step toward a goal), shows the caption for a moment, then opens the app at /today.
- * A second press, or no animation to play, goes straight there. Reduced motion: jumps to frame 149.
+ * Chapter 1, "Show Up" (paper, static). "Start with 2 minutes" plays hero.json (the logo builds, then a
+ * figure takes one step toward a goal) and shows the caption. It stays on the landing page: only the same
+ * button in the closing section opens the app. Each press replays the step. Reduced motion: jumps to frame 149.
  */
 export default function HeroSection() {
   const lot = useRef(null)
-  const [played, setPlayed] = useState(false)
   const [caption, setCaption] = useState(false)
 
-  const leave = useRef(0)
-  useEffect(() => () => clearTimeout(leave.current), [])
-
-  const start = (e) => {
-    if (played || !lot.current?.item()) return // second press, or nothing to play: follow the link to /today
-    e.preventDefault()
-    setPlayed(true)
+  const start = () => {
     setCaption(false)
+    // Nothing to play (lottie-web or the JSON failed): show the caption on its own.
+    if (!lot.current?.item()) {
+      setCaption(true)
+      return
+    }
     lot.current.play(0)
-  }
-  // Once the step is taken and the caption is up, carry on into the app.
-  const finished = () => {
-    setCaption(true)
-    leave.current = setTimeout(() => window.location.assign(href('/today')), 1600)
   }
 
   return (
@@ -51,9 +43,9 @@ export default function HeroSection() {
           <h1>Two minutes is enough to begin.</h1>
           <p className="body">A habit tracker for the days you don&apos;t feel like it.</p>
           <div className="row">
-            <a className="cta" href={href('/today')} onClick={start}>
+            <button type="button" className="cta" onClick={start}>
               Start with 2 minutes
-            </a>
+            </button>
           </div>
         </div>
         <figure className="hero-stage">
@@ -64,7 +56,7 @@ export default function HeroSection() {
             initialFrame={40}
             stillFrame={149}
             className="hero-lot"
-            onComplete={finished}
+            onComplete={() => setCaption(true)}
             fallback={<HeroFallback />}
           />
           <figcaption className={`hero-cap${caption ? ' show' : ''}`} aria-live="polite">
